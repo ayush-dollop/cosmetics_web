@@ -1,102 +1,101 @@
-import "./HomeDropdown.css";
 function HomeDropdown() {
     return (
-        <div className="home-dropdown">
-            <div className="home-dropdown-container">
-                <div className="dropdown-column">
-                    <h3 className="column-title yellow-title">Bed Linen & Furnishing</h3>
-                    <ul className="dropdown-list">
-                        <li><a href="#bed-runners">Bed Runners</a></li>
-                        <li><a href="#mattress-protectors">Mattress Protectors</a></li>
-                        <li><a href="#bedsheets">Bedsheets</a></li>
-                        <li><a href="#bedding-sets">Bedding Sets</a></li>
-                        <li><a href="#blankets-quilts">Blankets, Quilts & Dohars</a></li>
-                        <li><a href="#pillows-covers">Pillows & Pillow Covers</a></li>
-                        <li><a href="#bed-covers">Bed Covers</a></li>
-                        <li><a href="#diwan-sets">Diwan Sets</a></li>
-                        <li><a href="#chair-pads">Chair Pads & Covers</a></li>
-                        <li><a href="#sofa-covers">Sofa Covers</a></li>
+        <div className="absolute top-full left-[532px] z-[999] max-w-[1200px] -translate-x-1/2 -translate-y-[10px] rounded-lg bg-white p-10 opacity-0 invisible shadow-[0_4px_12px_rgba(0,0,0,0.15)] transition-all duration-300 ease-[ease] group-hover:translate-y-0 group-hover:visible group-hover:opacity-100 max-[1200px]:w-[95vw] max-[1200px]:p-[30px] max-[768px]:hidden w-[68vw]">
+            <div className="grid grid-cols-5 gap-[30px] max-[1200px]:grid-cols-4 max-[1200px]:gap-[25px] max-[992px]:grid-cols-3 max-[992px]:gap-5">
+                <div className="flex flex-col gap-5">
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#f5a623] max-[992px]:text-[13px]">Bed Linen & Furnishing</h3>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                        <li><a href="#bed-runners" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Bed Runners</a></li>
+                        <li><a href="#mattress-protectors" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Mattress Protectors</a></li>
+                        <li><a href="#bedsheets" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Bedsheets</a></li>
+                        <li><a href="#bedding-sets" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Bedding Sets</a></li>
+                        <li><a href="#blankets-quilts" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Blankets, Quilts & Dohars</a></li>
+                        <li><a href="#pillows-covers" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Pillows & Pillow Covers</a></li>
+                        <li><a href="#bed-covers" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Bed Covers</a></li>
+                        <li><a href="#diwan-sets" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Diwan Sets</a></li>
+                        <li><a href="#chair-pads" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Chair Pads & Covers</a></li>
+                        <li><a href="#sofa-covers" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Sofa Covers</a></li>
                     </ul>
                     
-                    <h3 className="column-title yellow-title">Flooring</h3>
-                    <ul className="dropdown-list">
-                        <li><a href="#floor-runners">Floor Runners</a></li>
-                        <li><a href="#carpets">Carpets</a></li>
-                        <li><a href="#floor-mats">Floor Mats & Dhurries</a></li>
-                        <li><a href="#door-mats">Door Mats</a></li>
-                    </ul>
-                </div>
-
-                <div className="dropdown-column">
-                    <h3 className="column-title yellow-title">Bath</h3>
-                    <ul className="dropdown-list">
-                        <li><a href="#bath-towels">Bath Towels</a></li>
-                        <li><a href="#hand-face-towels">Hand & Face Towels</a></li>
-                        <li><a href="#beach-towels">Beach Towels</a></li>
-                        <li><a href="#towels-set">Towels Set</a></li>
-                        <li><a href="#bath-rugs">Bath Rugs</a></li>
-                        <li><a href="#bath-robes">Bath Robes</a></li>
-                        <li><a href="#bathroom-accessories">Bathroom Accessories</a></li>
-                        <li><a href="#shower-curtains">Shower Curtains</a></li>
-                    </ul>
-                    
-                    <h3 className="column-title yellow-title">Lamps & Lighting</h3>
-                    <ul className="dropdown-list">
-                        <li><a href="#floor-lamps">Floor Lamps</a></li>
-                        <li><a href="#ceiling-lamps">Ceiling Lamps</a></li>
-                        <li><a href="#table-lamps">Table Lamps</a></li>
-                        <li><a href="#wall-lamps">Wall Lamps</a></li>
-                        <li><a href="#outdoor-lamps">Outdoor Lamps</a></li>
-                        <li><a href="#string-lights">String Lights</a></li>
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#f5a623] max-[992px]:text-[13px]">Flooring</h3>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                        <li><a href="#floor-runners" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Floor Runners</a></li>
+                        <li><a href="#carpets" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Carpets</a></li>
+                        <li><a href="#floor-mats" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Floor Mats & Dhurries</a></li>
+                        <li><a href="#door-mats" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Door Mats</a></li>
                     </ul>
                 </div>
 
-                <div className="dropdown-column">
-                    <h3 className="column-title yellow-title">Home Décor</h3>
-                    <ul className="dropdown-list">
-                        <li><a href="#plants-planters">Plants & Planters</a></li>
-                        <li><a href="#aromas-candles">Aromas & Candles</a></li>
-                        <li><a href="#clocks">Clocks</a></li>
-                        <li><a href="#mirrors">Mirrors</a></li>
-                        <li><a href="#wall-decor">Wall Décor</a></li>
-                        <li><a href="#festive-decor">Festive Décor</a></li>
-                        <li><a href="#pooja-essentials">Pooja Essentials</a></li>
-                        <li><a href="#wall-shelves">Wall Shelves</a></li>
-                        <li><a href="#fountains">Fountains</a></li>
-                        <li><a href="#showpieces-vases">Showpieces & Vases</a></li>
-                        <li><a href="#ottoman">Ottoman</a></li>
+                <div className="flex flex-col gap-5">
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#f5a623] max-[992px]:text-[13px]">Bath</h3>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                        <li><a href="#bath-towels" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Bath Towels</a></li>
+                        <li><a href="#hand-face-towels" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Hand & Face Towels</a></li>
+                        <li><a href="#beach-towels" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Beach Towels</a></li>
+                        <li><a href="#towels-set" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Towels Set</a></li>
+                        <li><a href="#bath-rugs" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Bath Rugs</a></li>
+                        <li><a href="#bath-robes" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Bath Robes</a></li>
+                        <li><a href="#bathroom-accessories" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Bathroom Accessories</a></li>
+                        <li><a href="#shower-curtains" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Shower Curtains</a></li>
                     </ul>
                     
-                    <h3 className="column-title yellow-title">Cushions & Cushion Covers</h3>
-                    
-                    <h3 className="column-title yellow-title">Curtains</h3>
-                </div>
-
-                <div className="dropdown-column">
-                    <h3 className="column-title yellow-title">Furniture</h3>
-                    
-                    <h3 className="column-title yellow-title">Home Gift Sets</h3>
-                    
-                    <h3 className="column-title yellow-title">Kitchen & Table</h3>
-                    <ul className="dropdown-list">
-                        <li><a href="#table-runners">Table Runners</a></li>
-                        <li><a href="#dinnerware-serveware">Dinnerware & Serveware</a></li>
-                        <li><a href="#cups-mugs">Cups and Mugs</a></li>
-                        <li><a href="#bakeware-cookware">Bakeware & Cookware</a></li>
-                        <li><a href="#kitchen-storage">Kitchen Storage & Tools</a></li>
-                        <li><a href="#bar-drinkware">Bar & Drinkware</a></li>
-                        <li><a href="#table-covers">Table Covers & Furnishings</a></li>
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#f5a623] max-[992px]:text-[13px]">Lamps & Lighting</h3>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                        <li><a href="#floor-lamps" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Floor Lamps</a></li>
+                        <li><a href="#ceiling-lamps" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Ceiling Lamps</a></li>
+                        <li><a href="#table-lamps" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Table Lamps</a></li>
+                        <li><a href="#wall-lamps" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Wall Lamps</a></li>
+                        <li><a href="#outdoor-lamps" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Outdoor Lamps</a></li>
+                        <li><a href="#string-lights" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">String Lights</a></li>
                     </ul>
                 </div>
 
-                <div className="dropdown-column">
-                    <h3 className="column-title yellow-title">Storage</h3>
-                    <ul className="dropdown-list">
-                        <li><a href="#bins">Bins</a></li>
-                        <li><a href="#hangers">Hangers</a></li>
-                        <li><a href="#organisers">Organisers</a></li>
-                        <li><a href="#hooks-holders">Hooks & Holders</a></li>
-                        <li><a href="#laundry-bags">Laundry Bags</a></li>
+                <div className="flex flex-col gap-5">
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#f5a623] max-[992px]:text-[13px]">Home Décor</h3>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                        <li><a href="#plants-planters" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Plants & Planters</a></li>
+                        <li><a href="#aromas-candles" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Aromas & Candles</a></li>
+                        <li><a href="#clocks" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Clocks</a></li>
+                        <li><a href="#mirrors" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Mirrors</a></li>
+                        <li><a href="#wall-decor" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Wall Décor</a></li>
+                        <li><a href="#festive-decor" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Festive Décor</a></li>
+                        <li><a href="#pooja-essentials" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Pooja Essentials</a></li>
+                        <li><a href="#wall-shelves" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Wall Shelves</a></li>
+                        <li><a href="#fountains" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Fountains</a></li>
+                        <li><a href="#showpieces-vases" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Showpieces & Vases</a></li>
+                        <li><a href="#ottoman" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Ottoman</a></li>
+                    </ul>
+                    
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#f5a623] max-[992px]:text-[13px]">Cushions & Cushion Covers</h3>
+                    
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#f5a623] max-[992px]:text-[13px]">Curtains</h3>
+                </div>
+
+                <div className="flex flex-col gap-5">
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#f5a623] max-[992px]:text-[13px]">Furniture</h3>
+                    
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#f5a623] max-[992px]:text-[13px]">Home Gift Sets</h3>
+                    
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#f5a623] max-[992px]:text-[13px]">Kitchen & Table</h3>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                        <li><a href="#table-runners" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Table Runners</a></li>
+                        <li><a href="#dinnerware-serveware" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Dinnerware & Serveware</a></li>
+                        <li><a href="#cups-mugs" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Cups and Mugs</a></li>
+                        <li><a href="#bakeware-cookware" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Bakeware & Cookware</a></li>
+                        <li><a href="#kitchen-storage" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Kitchen Storage & Tools</a></li>
+                        <li><a href="#bar-drinkware" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Bar & Drinkware</a></li>
+                        <li><a href="#table-covers" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Table Covers & Furnishings</a></li>
+                    </ul>
+                </div>
+
+                <div className="flex flex-col gap-5">
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#f5a623] max-[992px]:text-[13px]">Storage</h3>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                        <li><a href="#bins" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Bins</a></li>
+                        <li><a href="#hangers" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Hangers</a></li>
+                        <li><a href="#organisers" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Organisers</a></li>
+                        <li><a href="#hooks-holders" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Hooks & Holders</a></li>
+                        <li><a href="#laundry-bags" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Laundry Bags</a></li>
                     </ul>
                 </div>
             </div>

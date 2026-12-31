@@ -1,12 +1,8 @@
-/**
- * Cart Service
- * Handles shopping cart operations
- */
+import { del, get, patch, post } from "./api.js";
+import { getStoredToken } from "./authStorage.js";
 
-/**
- * Get cart items from localStorage
- * @returns {Array} - Cart items
- */
+let guestCartMergePromise = null;
+
 const getCartItemId = (item = {}) => item.productId || item._id || item.id;
 
 const normalizeCartItem = (item = {}) => {
@@ -19,7 +15,7 @@ const normalizeCartItem = (item = {}) => {
   };
 };
 
-export const getCart = () => {
+const readLocalCart = () => {
   try {
     const cart = JSON.parse(localStorage.getItem("cart")) || [];
     return Array.isArray(cart) ? cart.map(normalizeCartItem) : [];
@@ -28,88 +24,133 @@ export const getCart = () => {
   }
 };
 
-/**
- * Add product to cart
- * @param {object} product - Product to add
- * @returns {Array} - Updated cart
- */
-export const addToCart = (product) => {
-  const cart = getCart();
-  const productId = product?._id || product?.id;
-  const existingItem = cart.find((item) => getCartItemId(item) === productId);
+const writeLocalCart = (cart) => {
+  localStorage.setItem("cart", JSON.stringify(cart));
+};
 
-  if (existingItem) {
-    existingItem.quantity += 1;
-  } else {
-    cart.push({
-      ...product,
-      id: productId,
-      productId,
-      _id: productId,
-      quantity: 1,
+const notifyCartChanged = () => {
+  window.dispatchEvent(new Event("cart-updated"));
+};
+
+const normalizeServerCart = (response) => {
+  const cart = response?.data?.data || response?.data || response;
+  const items = Array.isArray(cart?.items) ? cart.items : [];
+
+  return items
+    .filter((item) => item.product && typeof item.product === "object")
+    .map((item) => {
+      const product = item.product;
+      const id = product._id || product.id;
+      return normalizeCartItem({ ...product, id, productId: id, quantity: item.quantity });
     });
+};
+
+export const getCart = async () => {
+  if (getStoredToken()) {
+    if (guestCartMergePromise) return guestCartMergePromise;
+
+    const guestItems = readLocalCart();
+    if (guestItems.length) {
+      guestCartMergePromise = (async () => {
+        const response = await post("/cart/merge", {
+          items: guestItems.map((item) => ({
+            productId: getCartItemId(item),
+            quantity: item.quantity,
+          })),
+        });
+        writeLocalCart([]);
+        return normalizeServerCart(response);
+      })();
+
+      try {
+        return await guestCartMergePromise;
+      } finally {
+        guestCartMergePromise = null;
+      }
+    }
+
+    return normalizeServerCart(await get("/cart"));
   }
 
-  localStorage.setItem("cart", JSON.stringify(cart));
+  return readLocalCart();
+};
+
+export const addToCart = async (product) => {
+  const productId = product?._id || product?.id;
+  if (!productId) throw new Error("A valid product is required.");
+
+  if (getStoredToken()) {
+    const response = await post("/cart/items", { productId, quantity: 1 });
+    const cart = normalizeServerCart(response);
+    notifyCartChanged();
+    return cart;
+  }
+
+  const cart = readLocalCart();
+  const existingItem = cart.find((item) => getCartItemId(item) === productId);
+
+  if (existingItem) existingItem.quantity += 1;
+  else cart.push({ ...product, id: productId, productId, _id: productId, quantity: 1 });
+
+  writeLocalCart(cart);
+  notifyCartChanged();
   return cart;
 };
 
-/**
- * Remove product from cart
- * @param {number} productId - Product ID to remove
- * @returns {Array} - Updated cart
- */
-export const removeFromCart = (productId) => {
-  let cart = getCart();
-  cart = cart.filter((item) => getCartItemId(item) !== productId);
-  localStorage.setItem("cart", JSON.stringify(cart));
+export const removeFromCart = async (productId) => {
+  if (getStoredToken()) {
+    const response = await del(`/cart/items/${encodeURIComponent(productId)}`);
+    const cart = normalizeServerCart(response);
+    notifyCartChanged();
+    return cart;
+  }
+
+  const cart = readLocalCart().filter((item) => getCartItemId(item) !== productId);
+  writeLocalCart(cart);
+  notifyCartChanged();
   return cart;
 };
 
-/**
- * Update product quantity in cart
- * @param {number} productId - Product ID
- * @param {number} quantity - New quantity
- * @returns {Array} - Updated cart
- */
-export const updateQuantity = (productId, quantity) => {
-  const cart = getCart();
+export const updateQuantity = async (productId, quantity) => {
+  if (getStoredToken()) {
+    const response = await patch(`/cart/items/${encodeURIComponent(productId)}`, { quantity });
+    const cart = normalizeServerCart(response);
+    notifyCartChanged();
+    return cart;
+  }
+
+  const cart = readLocalCart();
   const item = cart.find((entry) => getCartItemId(entry) === productId);
 
   if (item) {
-    if (quantity <= 0) {
-      return removeFromCart(productId);
-    }
+    if (quantity <= 0) return removeFromCart(productId);
     item.quantity = quantity;
   }
 
-  localStorage.setItem("cart", JSON.stringify(cart));
+  writeLocalCart(cart);
+  notifyCartChanged();
   return cart;
 };
 
-/**
- * Clear entire cart
- * @returns {Array} - Empty cart
- */
-export const clearCart = () => {
-  localStorage.setItem("cart", JSON.stringify([]));
+export const clearCart = async () => {
+  if (getStoredToken()) {
+    const response = await del("/cart");
+    const cart = normalizeServerCart(response);
+    notifyCartChanged();
+    return cart;
+  }
+
+  writeLocalCart([]);
+  notifyCartChanged();
   return [];
 };
 
-/**
- * Get cart total
- * @returns {number} - Total price
- */
 export const getCartTotal = () => {
-  const cart = getCart();
+  const cart = readLocalCart();
   return cart.reduce((total, item) => total + item.price * item.quantity, 0);
 };
 
-/**
- * Get cart item count
- * @returns {number} - Total items
- */
 export const getCartCount = () => {
-  const cart = getCart();
+  const cart = readLocalCart();
   return cart.reduce((count, item) => count + item.quantity, 0);
 };

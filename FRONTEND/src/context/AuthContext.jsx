@@ -1,44 +1,128 @@
-import { createContext, useContext, useEffect, useState } from "react";
-
-const AuthContext = createContext(null);
-
-const TOKEN_KEY = "accessToken";
-const USER_KEY = "user";
+import { useEffect, useState } from "react";
+import AuthContext from "./AuthContext.js";
+import { get, post } from "../services/api.js";
+import {
+  clearAuthSession,
+  getStoredToken,
+  getStoredUser,
+  replaceStoredAuth,
+  storeAuthSession,
+  storeUser,
+} from "../services/authStorage.js";
 
 const AuthProvider = ({ children }) => {
-  const [accessToken, setAccessToken] = useState(
-    localStorage.getItem(TOKEN_KEY)
+  const [accessToken, setAccessToken] = useState(getStoredToken);
+  const [user, setUser] = useState(() =>
+    getStoredToken() ? null : getStoredUser(),
+  );
+  const [isLoading, setIsLoading] = useState(Boolean(getStoredToken()));
+  const [authError, setAuthError] = useState("");
+  const [sessionVerified, setSessionVerified] = useState(
+    !getStoredToken(),
   );
 
-  const [user, setUser] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(USER_KEY));
-    } catch {
-      return null;
+  useEffect(() => {
+    if (!accessToken || sessionVerified) {
+      setIsLoading(false);
+      return undefined;
     }
-  });
 
-  const login = (token, userData) => {
-    localStorage.setItem(TOKEN_KEY, token);
-    localStorage.setItem(USER_KEY, JSON.stringify(userData));
+    let active = true;
+    get("/auth/me")
+      .then((response) => {
+        if (!active) return;
+        const currentUser = response?.data || response;
+        const validRoles = ["user", "admin", "manager", "inventory", "support"];
+        if (!currentUser?.id || !validRoles.includes(currentUser.role)) {
+          throw new Error("The server returned an invalid session.");
+        }
+
+        storeUser(currentUser);
+        setUser(currentUser);
+        setAuthError("");
+        setSessionVerified(true);
+      })
+      .catch((error) => {
+        if (!active) return;
+        if (error.status === 401) {
+          clearAuthSession();
+          setAccessToken(null);
+        }
+        setUser(null);
+        setAuthError(error.message || "Unable to verify your session.");
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [accessToken, sessionVerified]);
+
+  useEffect(() => {
+    const syncSession = (event) => {
+      if (event.key !== "accessToken" && event.key !== "user") return;
+
+      const nextToken = getStoredToken();
+      setAccessToken(nextToken);
+      setUser(getStoredUser());
+      setAuthError("");
+      setSessionVerified(!nextToken);
+      setIsLoading(Boolean(nextToken));
+    };
+
+    window.addEventListener("storage", syncSession);
+    return () => window.removeEventListener("storage", syncSession);
+  }, []);
+
+  useEffect(() => {
+    const invalidateSession = () => {
+      clearAuthSession();
+      setAccessToken(null);
+      setUser(null);
+      setAuthError("Your session is no longer valid. Please sign in again.");
+      setSessionVerified(true);
+      setIsLoading(false);
+    };
+
+    window.addEventListener("auth-session-invalid", invalidateSession);
+    return () =>
+      window.removeEventListener("auth-session-invalid", invalidateSession);
+  }, []);
+
+  const login = (token, userData, { remember = true } = {}) => {
+    storeAuthSession(token, userData, remember);
     setAccessToken(token);
     setUser(userData);
+    setAuthError("");
+    setSessionVerified(true);
+    setIsLoading(false);
   };
 
-  const logout = () => {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
-    setAccessToken(null);
-    setUser(null);
+  const logout = async () => {
+    try {
+      if (accessToken) await post("/auth/logout", {});
+    } finally {
+      clearAuthSession();
+      setAccessToken(null);
+      setUser(null);
+      setAuthError("");
+      setSessionVerified(true);
+      setIsLoading(false);
+    }
   };
 
-  // After a profile update the server returns fresh user data — sync it here
-  const updateUser = (updatedUser) => {
-    localStorage.setItem(USER_KEY, JSON.stringify(updatedUser));
+  const updateUser = (updatedUser, token) => {
+    if (token) {
+      replaceStoredAuth(token, updatedUser);
+      setAccessToken(token);
+    }
+    storeUser(updatedUser);
     setUser(updatedUser);
   };
 
-  const isAuthenticated = Boolean(accessToken);
+  const isAuthenticated = Boolean(accessToken && user && sessionVerified);
 
   return (
     <AuthContext.Provider
@@ -46,6 +130,8 @@ const AuthProvider = ({ children }) => {
         accessToken,
         user,
         isAuthenticated,
+        isLoading,
+        authError,
         login,
         logout,
         updateUser,
@@ -54,16 +140,6 @@ const AuthProvider = ({ children }) => {
       {children}
     </AuthContext.Provider>
   );
-};
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error("useAuth must be used inside AuthProvider");
-  }
-
-  return context;
 };
 
 export default AuthProvider;

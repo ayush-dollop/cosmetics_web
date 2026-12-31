@@ -2,6 +2,45 @@ const mongoose = require("mongoose");
 const Product = require("../models/product.model");
 const AppError = require("../utils/AppError");
 
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 12;
+const MAX_LIMIT = 50;
+const SORT_OPTIONS = {
+  price_asc: { price: 1, _id: 1 },
+  price_desc: { price: -1, _id: 1 },
+  newest: { createdAt: -1, _id: 1 },
+  rating: { rating: -1, _id: 1 },
+};
+
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const parseNumber = (value, field) => {
+  const parsed = Number(value);
+
+  if (!Number.isFinite(parsed) || parsed < 0) {
+    throw new AppError(`${field} must be a valid non-negative number`, 400);
+  }
+
+  return parsed;
+};
+
+const parsePositiveInteger = (value, field, maximum) => {
+  if (!/^[1-9]\d*$/.test(String(value))) {
+    throw new AppError(`${field} must be a positive integer`, 400);
+  }
+
+  const parsed = Number(value);
+
+  if (maximum && parsed > maximum) {
+    throw new AppError(
+      `${field} must be less than or equal to ${maximum}`,
+      400,
+    );
+  }
+
+  return parsed;
+};
+
 const createProduct = async (productData) => {
   return await Product.create(productData);
 };
@@ -13,126 +52,108 @@ const getProducts = async (queryParams) => {
     brand,
     minPrice,
     maxPrice,
+    rating,
+    stock,
+    availability,
     sort,
-    page = 1,
-    limit = 10,
+    page = DEFAULT_PAGE,
+    limit = DEFAULT_LIMIT,
   } = queryParams;
 
-  // -----------------------------
-  // FILTER
-  // -----------------------------
-
   const filter = {};
+  const normalizedSearch = typeof search === "string" ? search.trim() : "";
+  const normalizedCategory =
+    typeof category === "string" ? category.trim() : "";
+  const normalizedBrand = typeof brand === "string" ? brand.trim() : "";
 
-  // Search by name or brand
-  if (search) {
+  if (normalizedSearch) {
+    const searchRegex = new RegExp(escapeRegex(normalizedSearch), "i");
     filter.$or = [
-      {
-        name: {
-          $regex: search,
-          $options: "i",
-        },
-      },
-      {
-        brand: {
-          $regex: search,
-          $options: "i",
-        },
-      },
+      { name: searchRegex },
+      { brand: searchRegex },
+      { category: searchRegex },
     ];
   }
 
-  // Category filter
-  if (category) {
-    filter.category = {
-      $regex: category,
-      $options: "i",
-    };
+  if (normalizedCategory) {
+    filter.category = new RegExp(`^${escapeRegex(normalizedCategory)}$`, "i");
   }
 
-  // Brand filter
-  if (brand) {
-    filter.brand = {
-      $regex: brand,
-      $options: "i",
-    };
+  if (normalizedBrand) {
+    filter.brand = new RegExp(`^${escapeRegex(normalizedBrand)}$`, "i");
   }
 
-  // Price filter
   if (minPrice !== undefined || maxPrice !== undefined) {
     filter.price = {};
 
     if (minPrice !== undefined) {
-      filter.price.$gte = Number(minPrice);
+      filter.price.$gte = parseNumber(minPrice, "minPrice");
     }
 
     if (maxPrice !== undefined) {
-      filter.price.$lte = Number(maxPrice);
+      filter.price.$lte = parseNumber(maxPrice, "maxPrice");
+    }
+
+    if (
+      filter.price.$gte !== undefined &&
+      filter.price.$lte !== undefined &&
+      filter.price.$gte > filter.price.$lte
+    ) {
+      throw new AppError("minPrice cannot be greater than maxPrice", 400);
     }
   }
 
-  // -----------------------------
-  // PAGINATION
-  // -----------------------------
+  if (rating !== undefined) {
+    const minimumRating = parseNumber(rating, "rating");
+    if (minimumRating > 5) {
+      throw new AppError("rating must be between 0 and 5", 400);
+    }
+    filter.rating = { $gte: minimumRating };
+  }
 
-  const currentPage = Math.max(Number(page), 1);
-  const itemsPerPage = Math.min(Math.max(Number(limit), 1), 100);
+  const requestedAvailability = availability ?? stock;
+  if (requestedAvailability !== undefined && requestedAvailability !== "") {
+    const normalizedAvailability = String(requestedAvailability)
+      .trim()
+      .toLowerCase();
+    if (!["in_stock", "out_of_stock"].includes(normalizedAvailability)) {
+      throw new AppError("availability must be in_stock or out_of_stock", 400);
+    }
+    filter.stock =
+      normalizedAvailability === "in_stock" ? { $gt: 0 } : { $lte: 0 };
+  }
+
+  const currentPage = parsePositiveInteger(page, "page");
+  const itemsPerPage = parsePositiveInteger(limit, "limit", MAX_LIMIT);
 
   const skip = (currentPage - 1) * itemsPerPage;
-
-  // -----------------------------
-  // SORT
-  // -----------------------------
-
-  let sortOption = {
-    createdAt: -1,
-  };
-
-  if (sort === "price_asc") {
-    sortOption = {
-      price: 1,
-    };
+  if (sort !== undefined && sort !== "" && !SORT_OPTIONS[sort]) {
+    throw new AppError("Invalid sort option", 400);
   }
 
-  if (sort === "price_desc") {
-    sortOption = {
-      price: -1,
-    };
-  }
+  const [products, totalItems] = await Promise.all([
+    Product.find(filter)
+      .select(
+        "_id name brand price originalPrice category image rating stock createdAt",
+      )
+      .sort(SORT_OPTIONS[sort] || SORT_OPTIONS.newest)
+      .skip(skip)
+      .limit(itemsPerPage)
+      .lean(),
+    Product.countDocuments(filter),
+  ]);
 
-  if (sort === "name_asc") {
-    sortOption = {
-      name: 1,
-    };
-  }
-
-  if (sort === "name_desc") {
-    sortOption = {
-      name: -1,
-    };
-  }
-
-  // -----------------------------
-  // DATABASE QUERY
-  // -----------------------------
-
-  const products = await Product.find(filter)
-    .sort(sortOption)
-    .skip(skip)
-    .limit(itemsPerPage);
-
-  // Total products
-  const totalProducts = await Product.countDocuments(filter);
-
-  const totalPages = Math.ceil(totalProducts / itemsPerPage);
+  const totalPages = Math.ceil(totalItems / itemsPerPage);
 
   return {
     products,
     pagination: {
-      currentPage,
-      itemsPerPage,
-      totalProducts,
+      page: currentPage,
+      limit: itemsPerPage,
+      totalItems,
       totalPages,
+      hasNextPage: currentPage < totalPages,
+      hasPreviousPage: currentPage > 1,
     },
   };
 };
@@ -142,7 +163,11 @@ const getProductById = async (productId) => {
     throw new AppError("Invalid product ID", 400);
   }
 
-  const product = await Product.findById(productId);
+  const product = await Product.findById(productId)
+    .select(
+      "_id name brand description price originalPrice category image images rating stock createdAt updatedAt",
+    )
+    .lean();
 
   if (!product) {
     throw new AppError("Product not found", 404);
@@ -156,14 +181,10 @@ const updateProduct = async (productId, productData) => {
     throw new AppError("Invalid product ID", 400);
   }
 
-  const product = await Product.findByIdAndUpdate(
-    productId,
-    productData,
-    {
-      new: true,
-      runValidators: true,
-    }
-  );
+  const product = await Product.findByIdAndUpdate(productId, productData, {
+    returnDocument: "after",
+    runValidators: true,
+  });
 
   if (!product) {
     throw new AppError("Product not found", 404);

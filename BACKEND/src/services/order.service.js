@@ -37,6 +37,8 @@ const VALID_STATUSES = [
   "confirmed",
   "shipped",
   "delivered",
+  "return_requested",
+  "returned",
   "cancelled",
 ];
 
@@ -140,13 +142,57 @@ const validateOrderItems = (items) => {
   });
 };
 
+const validateShippingAddress = (address) => {
+  if (!address || typeof address !== "object") {
+    throw new AppError("Shipping address is required", 400);
+  }
+
+  const { fullName, phone, street, city, state, postalCode, country } = address;
+
+  if (!fullName || typeof fullName !== "string" || !fullName.trim()) {
+    throw new AppError("Recipient full name is required", 400);
+  }
+
+  const cleanPhone = String(phone || "").replace(/\D/g, "");
+  if (!phone || cleanPhone.length < 10) {
+    throw new AppError("A valid 10-digit phone number is required for delivery", 400);
+  }
+
+  if (!street || typeof street !== "string" || !street.trim()) {
+    throw new AppError("Street address / House details are required", 400);
+  }
+
+  if (!city || typeof city !== "string" || !city.trim()) {
+    throw new AppError("City is required", 400);
+  }
+
+  if (!state || typeof state !== "string" || !state.trim()) {
+    throw new AppError("State is required", 400);
+  }
+
+  const cleanPostal = String(postalCode || "").replace(/\s+/g, "");
+  if (!postalCode || cleanPostal.length < 5) {
+    throw new AppError("A valid Postal / PIN code is required", 400);
+  }
+
+  return {
+    fullName: fullName.trim(),
+    phone: phone.trim(),
+    street: street.trim(),
+    city: city.trim(),
+    state: state.trim(),
+    postalCode: cleanPostal,
+    country: (country && String(country).trim()) || "India",
+  };
+};
+
 /* =========================================================
    CREATE ORDER
 ========================================================= */
 
 const createOrder = async (
   userId,
-  { items, couponCode }
+  { items, couponCode, shippingAddress, paymentMethod = "cod", saveAddress = false }
 ) => {
   // Validate user ID
   if (!mongoose.Types.ObjectId.isValid(userId)) {
@@ -304,6 +350,11 @@ const createOrder = async (
      CREATE ORDER
   ===================================================== */
 
+  const validatedShippingAddress = validateShippingAddress(shippingAddress);
+  const selectedPaymentMethod = ["cod", "online", "card", "upi"].includes(paymentMethod)
+    ? paymentMethod
+    : "cod";
+
   const normalizedCoupon =
     normalizeCoupon(couponCode);
 
@@ -323,8 +374,24 @@ const createOrder = async (
     couponCode:
       normalizedCoupon.couponCode,
 
+    shippingAddress: validatedShippingAddress,
+
+    paymentMethod: selectedPaymentMethod,
+
+    paymentStatus: "pending",
+
     status: "pending",
   });
+
+  if (saveAddress) {
+    try {
+      await User.findByIdAndUpdate(userId, {
+        shippingAddress: validatedShippingAddress,
+      });
+    } catch (saveAddrErr) {
+      console.warn("Unable to save default address to user profile:", saveAddrErr.message);
+    }
+  }
 
   /* =====================================================
      DECREASE STOCK
@@ -340,9 +407,7 @@ const createOrder = async (
               stock: -item.quantity,
             },
           },
-          {
-            new: true,
-          }
+          { returnDocument: "after" }
         );
       }
     )
@@ -357,6 +422,8 @@ const createOrder = async (
      Iska matlab jis user ne order kiya,
      uske registered email par email jayega.
   ===================================================== */
+
+  let confirmationEmailSent = false;
 
   try {
     await sendOrderConfirmationEmail({
@@ -376,11 +443,14 @@ const createOrder = async (
       deliveryFee: order.deliveryFee,
 
       total: order.total,
+
+      shippingAddress: order.shippingAddress,
+
+      paymentMethod: order.paymentMethod,
     });
 
-    console.log(
-      `Order confirmation email sent to ${user.email}`
-    );
+    confirmationEmailSent = true;
+    console.info(`Order confirmation email sent for order ${order._id}`);
   } catch (emailError) {
     /*
       Email fail hone par order fail nahi hoga.
@@ -388,12 +458,17 @@ const createOrder = async (
     */
 
     console.error(
-      "Order email failed:",
-      emailError.message
+      `Order confirmation email failed for order ${order._id}:`,
+      {
+        message: emailError.message,
+        code: emailError.code,
+        responseCode: emailError.responseCode,
+        command: emailError.command,
+      },
     );
   }
 
-  return order;
+  return { order, confirmationEmailSent };
 };
 
 /* =========================================================
@@ -617,6 +692,78 @@ const updateOrderStatus = async (
 };
 
 /* =========================================================
+   RETURNS & REFUNDS
+========================================================= */
+
+const requestReturn = async (orderId, userId, reason, comments) => {
+  const order = await Order.findOne({ _id: orderId, user: userId });
+  if (!order) {
+    throw new AppError("Order not found", 404);
+  }
+
+  if (order.status !== "delivered") {
+    throw new AppError("Return can only be requested for delivered orders", 400);
+  }
+
+  if (order.returnRequest?.status === "pending") {
+    throw new AppError("A return request is already pending for this order", 400);
+  }
+
+  order.status = "return_requested";
+  order.returnRequest = {
+    status: "pending",
+    reason: reason || "Product damaged/unsatisfactory",
+    comments: comments || "",
+    requestedAt: new Date(),
+  };
+
+  await order.save();
+  return order;
+};
+
+const processReturnRefund = async (orderId, adminUser, approved, rejectionReason) => {
+  const order = await Order.findById(orderId);
+  if (!order) {
+    throw new AppError("Order not found", 404);
+  }
+
+  if (order.status !== "return_requested" && order.returnRequest?.status !== "pending") {
+    throw new AppError("No pending return request for this order", 400);
+  }
+
+  if (approved) {
+    order.status = "returned";
+    order.paymentStatus = "refunded";
+    order.returnRequest.status = "approved";
+    order.returnRequest.reviewedAt = new Date();
+    order.returnRequest.reviewedBy = adminUser._id;
+    order.refundDetails = {
+      amount: order.total,
+      refundedAt: new Date(),
+      refundMethod: order.paymentMethod,
+    };
+
+    // Restock returned items
+    await Promise.all(
+      order.items.map((item) =>
+        Product.findByIdAndUpdate(item.product, {
+          $inc: { stock: item.quantity },
+        })
+      )
+    );
+  } else {
+    order.status = "delivered";
+    order.returnRequest.status = "rejected";
+    order.returnRequest.reviewedAt = new Date();
+    order.returnRequest.reviewedBy = adminUser._id;
+    order.returnRequest.rejectionReason = rejectionReason || "Return conditions not met";
+  }
+
+  await order.save();
+  return order;
+};
+
+/* =========================================================
    EXPORTS
 ========================================================= */
 
@@ -627,4 +774,6 @@ module.exports = {
   cancelOrder,
   getAllOrders,
   updateOrderStatus,
+  requestReturn,
+  processReturnRefund,
 };

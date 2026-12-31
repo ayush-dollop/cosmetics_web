@@ -14,7 +14,7 @@ const API_ORIGIN =
   );
 
 const FALLBACK =
-  "https://via.placeholder.com/300x300?text=No+Image";
+  "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600&h=600&fit=crop";
 
 export const resolveImage = (image) => {
   if (!image) return FALLBACK;

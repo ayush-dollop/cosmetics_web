@@ -7,7 +7,8 @@ import { get } from "./api";
 
 /**
  * Get products with optional query parameters.
- * Supported params: search, category, brand, minPrice, maxPrice, sort, page, limit
+ * Supported params: search, category, brand, minPrice, maxPrice, rating,
+ * availability, sort, page, limit
  */
 export const getProducts = async (params = {}) => {
   const qs = new URLSearchParams(

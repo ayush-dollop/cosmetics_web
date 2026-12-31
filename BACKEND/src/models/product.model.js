@@ -42,6 +42,11 @@ const productSchema = new mongoose.Schema(
       required: true,
     },
 
+    images: {
+      type: [String],
+      default: [],
+    },
+
     rating: {
       type: Number,
       default: 0,
@@ -57,7 +62,14 @@ const productSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
+
+productSchema.index({ price: 1 });
+productSchema.index({ rating: -1 });
+productSchema.index({ createdAt: -1 });
+productSchema.index({ category: 1, price: 1 });
+productSchema.index({ stock: 1 });
+productSchema.index({ name: "text", brand: "text", description: "text" });
 
 module.exports = mongoose.model("Product", productSchema);

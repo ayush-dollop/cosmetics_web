@@ -1,27 +1,53 @@
+import { getStoredToken } from "./authStorage.js";
+
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
 
-const getAuthHeaders = () => {
-  const token = localStorage.getItem("accessToken");
-
-  return token ? { Authorization: `Bearer ${token}` } : {};
+export const getAssetUrl = (assetPath) => {
+  if (!assetPath) return "";
+  if (/^https?:\/\//i.test(assetPath)) return assetPath;
+  return new URL(assetPath, new URL(API_BASE_URL).origin).toString();
 };
 
+// Get authentication headers
+const getAuthHeaders = () => {
+  const token = getStoredToken();
+
+  return token
+    ? { Authorization: `Bearer ${token}` }
+    : {};
+};
+
+// Main API function
 export const apiCall = async (endpoint, options = {}) => {
   try {
     const isFormData =
-      typeof FormData !== "undefined" && options.body instanceof FormData;
+      typeof FormData !== "undefined" &&
+      options.body instanceof FormData;
+
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       ...options,
+
       headers: {
-        ...(isFormData ? {} : { "Content-Type": "application/json" }),
+        ...(isFormData
+          ? {}
+          : { "Content-Type": "application/json" }),
+
         ...getAuthHeaders(),
+
         ...options.headers,
       },
     });
 
     const text = await response.text();
-    const parsedBody = text ? JSON.parse(text) : null;
+
+    let parsedBody = null;
+
+    try {
+      parsedBody = text ? JSON.parse(text) : null;
+    } catch {
+      parsedBody = text || null;
+    }
 
     if (!response.ok) {
       const message =
@@ -29,25 +55,45 @@ export const apiCall = async (endpoint, options = {}) => {
         parsedBody?.error ||
         (response.status === 404 && "Resource not found") ||
         (response.status === 401 && "Unauthorized access") ||
-        (response.status === 500 && "Server error. Please try again later.") ||
+        (response.status === 403 && "Access forbidden") ||
+        (response.status === 500 &&
+          "Server error. Please try again later.") ||
         `HTTP error! status: ${response.status}`;
 
-      throw new Error(message);
+      if (
+        response.status === 401 &&
+        getStoredToken() &&
+        endpoint !== "/auth/login"
+      ) {
+        window.dispatchEvent(new Event("auth-session-invalid"));
+      }
+
+      const apiError = new Error(message);
+      apiError.status = response.status;
+      throw apiError;
     }
 
     return parsedBody;
   } catch (error) {
     if (error.message === "Failed to fetch") {
-      throw new Error("Network error. Please check your connection.");
+      throw new Error(
+        "Network error. Please check your connection.",
+        { cause: error },
+      );
     }
 
     throw error;
   }
 };
 
+// GET
 export const get = (endpoint) => {
-  return apiCall(endpoint, { method: "GET" });
+  return apiCall(endpoint, {
+    method: "GET",
+  });
 };
+
+// POST JSON
 
 export const post = (endpoint, data) => {
   return apiCall(endpoint, {
@@ -56,6 +102,7 @@ export const post = (endpoint, data) => {
   });
 };
 
+// POST FormData
 export const postForm = (endpoint, formData) => {
   return apiCall(endpoint, {
     method: "POST",
@@ -63,6 +110,7 @@ export const postForm = (endpoint, formData) => {
   });
 };
 
+// PUT JSON
 export const put = (endpoint, data) => {
   return apiCall(endpoint, {
     method: "PUT",
@@ -70,6 +118,7 @@ export const put = (endpoint, data) => {
   });
 };
 
+// PUT FormData
 export const putForm = (endpoint, formData) => {
   return apiCall(endpoint, {
     method: "PUT",
@@ -77,6 +126,7 @@ export const putForm = (endpoint, formData) => {
   });
 };
 
+// PATCH JSON
 export const patch = (endpoint, data = {}) => {
   return apiCall(endpoint, {
     method: "PATCH",
@@ -84,6 +134,9 @@ export const patch = (endpoint, data = {}) => {
   });
 };
 
+// DELETE
 export const del = (endpoint) => {
-  return apiCall(endpoint, { method: "DELETE" });
+  return apiCall(endpoint, {
+    method: "DELETE",
+  });
 };

@@ -18,6 +18,33 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
     },
 
+    phone: {
+      type: String,
+      trim: true,
+      sparse: true,
+      unique: true,
+    },
+
+    phoneVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    avatar: {
+      type: String,
+      default: "",
+    },
+
+    shippingAddress: {
+      fullName: { type: String, trim: true },
+      phone: { type: String, trim: true },
+      street: { type: String, trim: true },
+      city: { type: String, trim: true },
+      state: { type: String, trim: true },
+      postalCode: { type: String, trim: true },
+      country: { type: String, default: "India", trim: true },
+    },
+
     password: {
       type: String,
       required: true,
@@ -27,8 +54,14 @@ const userSchema = new mongoose.Schema(
 
     role: {
       type: String,
-      enum: ["user", "admin"],
+      enum: ["user", "admin", "manager", "inventory", "support"],
       default: "user",
+    },
+
+    tokenVersion: {
+      type: Number,
+      default: 0,
+      select: false,
     },
   },
   {

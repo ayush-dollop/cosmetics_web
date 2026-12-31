@@ -1,0 +1,274 @@
+/* --------------------------------------------------------------------------
+   LUMINA BEAUTY - 3D SLIDING AUTHENTICATION STYLES
+   Hardware-accelerated 3D sliding & perspective transitions
+   -------------------------------------------------------------------------- */
+
+.auth-3d-root {
+  perspective: 1400px;
+  -webkit-perspective: 1400px;
+}
+
+/* Master 3D container */
+.auth-3d-container {
+  position: relative;
+  width: 100%;
+  max-width: 1080px;
+  min-height: 680px;
+  background-color: #FAF7F2;
+  border-radius: 28px;
+  box-shadow: 
+    0 25px 70px -15px rgba(59, 41, 38, 0.2),
+    0 10px 30px -5px rgba(36, 33, 32, 0.08),
+    inset 0 0 0 1px rgba(237, 227, 216, 0.8);
+  overflow: hidden;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: box-shadow 0.5s ease;
+}
+
+/* Form panels */
+.auth-form-panel {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 44px 52px;
+  background-color: #FAF7F2;
+  transition: 
+    transform 0.82s cubic-bezier(0.68, -0.15, 0.265, 1.15),
+    opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0.82s ease;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow-y: auto;
+}
+
+/* Custom subtle scrollbar for form panels when content overflows */
+.auth-form-panel::-webkit-scrollbar {
+  width: 5px;
+}
+.auth-form-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+.auth-form-panel::-webkit-scrollbar-thumb {
+  background: rgba(217, 166, 160, 0.4);
+  border-radius: 10px;
+}
+
+/* --- Sign In Panel (Left 50% by default) --- */
+.sign-in-panel {
+  left: 0;
+  z-index: 2;
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0) scale(1) rotateY(0deg);
+}
+
+.auth-3d-container.mode-signup .sign-in-panel {
+  transform: translateX(100%) scale(0.92) rotateY(10deg);
+  opacity: 0;
+  visibility: hidden;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* --- Sign Up Panel (Left 50% initially, transforms to Right 50% on signup) --- */
+.sign-up-panel {
+  left: 0;
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(0) scale(0.92) rotateY(-10deg);
+  pointer-events: none;
+}
+
+.auth-3d-container.mode-signup .sign-up-panel {
+  transform: translateX(100%) scale(1) rotateY(0deg);
+  opacity: 1;
+  visibility: visible;
+  z-index: 5;
+  pointer-events: auto;
+}
+
+/* --- Sliding Overlay Container (Right 50% by default) --- */
+.auth-overlay-container {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 20;
+  transition: transform 0.82s cubic-bezier(0.68, -0.15, 0.265, 1.15);
+  will-change: transform;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+}
+
+.auth-3d-container.mode-signup .auth-overlay-container {
+  transform: translateX(-100%);
+}
+
+/* --- Inner Overlay (200% width, translates counter to container) --- */
+.auth-overlay {
+  position: relative;
+  left: -100%;
+  height: 100%;
+  width: 200%;
+  background: #3B2926;
+  color: #FAF7F2;
+  transform: translateX(0);
+  transition: transform 0.82s cubic-bezier(0.68, -0.15, 0.265, 1.15);
+  will-change: transform;
+}
+
+.auth-3d-container.mode-signup .auth-overlay {
+  transform: translateX(50%);
+}
+
+/* Individual overlay panels (50% of the 200% width = 100% of visible container) */
+.overlay-panel {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 48px;
+  transition: 
+    transform 0.82s cubic-bezier(0.68, -0.15, 0.265, 1.15),
+    opacity 0.6s ease;
+  will-change: transform, opacity;
+  overflow: hidden;
+}
+
+/* Left overlay panel (active when mode is signup) */
+.overlay-left-panel {
+  left: 0;
+  transform: translateX(-20%) scale(0.94);
+  opacity: 0;
+}
+
+.auth-3d-container.mode-signup .overlay-left-panel {
+  transform: translateX(0) scale(1);
+  opacity: 1;
+}
+
+/* Right overlay panel (active when mode is login) */
+.overlay-right-panel {
+  right: 0;
+  transform: translateX(0) scale(1);
+  opacity: 1;
+}
+
+.auth-3d-container.mode-signup .overlay-right-panel {
+  transform: translateX(20%) scale(0.94);
+  opacity: 0;
+}
+
+/* Subtle luxury sheen highlight on overlay */
+.overlay-sheen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 30%,
+    rgba(217, 166, 160, 0.22) 0%,
+    transparent 65%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Ghost pill CTA button on overlay */
+.overlay-ghost-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 34px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(250, 247, 242, 0.75);
+  color: #FAF7F2;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+.overlay-ghost-btn:hover {
+  background: #FAF7F2;
+  color: #3B2926;
+  border-color: #FAF7F2;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+  transform: translateY(-2px);
+}
+
+.overlay-ghost-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* --- Mobile / Tablet Viewport (< 1024px) --- */
+@media (max-width: 1023px) {
+  .auth-3d-container {
+    max-width: 520px;
+    min-height: auto;
+    border-radius: 24px;
+    overflow: visible;
+    box-shadow: 0 20px 40px -10px rgba(59, 41, 38, 0.15);
+  }
+
+  .auth-overlay-container {
+    display: none !important;
+  }
+
+  .auth-mobile-wrapper {
+    perspective: 1000px;
+    width: 100%;
+  }
+
+  .auth-form-panel {
+    position: relative;
+    width: 100%;
+    height: auto;
+    padding: 32px 24px;
+    border-radius: 24px;
+    transform: none !important;
+  }
+
+  .sign-in-panel,
+  .sign-up-panel {
+    left: auto;
+  }
+}
+
+/* --- Accessibility: Respect prefers-reduced-motion --- */
+@media (prefers-reduced-motion: reduce) {
+  .auth-3d-container,
+  .auth-form-panel,
+  .auth-overlay-container,
+  .auth-overlay,
+  .overlay-panel,
+  .overlay-ghost-btn {
+    transition: opacity 0.2s ease, visibility 0.2s ease !important;
+    transform: none !important;
+  }
+
+  .sign-in-panel,
+  .sign-up-panel {
+    transform: none !important;
+  }
+}
+

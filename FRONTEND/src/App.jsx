@@ -1,103 +1,148 @@
-import { Routes, Route } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 
-import "./App.css";
 import Navbar from "./components/layout/Navbar/Navbar.jsx";
 import Footer from "./components/layout/Footer/Footer.jsx";
 import ProtectedRoute from "./components/common/ProtectedRoute/ProtectedRoute.jsx";
+import CustomerChatWidget from "./components/chat/CustomerChatWidget.jsx";
+import PageLoader from "./components/common/PageLoader/PageLoader.jsx";
 
+// Eagerly loaded critical customer pages
 import Home from "./pages/Home/Home.jsx";
 import ProductsPage from "./pages/Products/ProductsPage.jsx";
+import ProductDetailsPage from "./pages/ProductDetails/ProductDetailsPage.jsx";
 import CartPage from "./pages/Cart/CartPage.jsx";
 import WishlistPage from "./pages/Cart/WishlistPage.jsx";
 import LoginPage from "./pages/Auth/LoginPage.jsx";
 import SignupPage from "./pages/Auth/SignupPage.jsx";
+import ForgotPasswordPage from "./pages/Auth/ForgotPasswordPage.jsx";
+import ResetPasswordPage from "./pages/Auth/ResetPasswordPage.jsx";
 import GoogleLoginPage from "./pages/Auth/GoogleLoginPage.jsx";
-import AdminPage from "./pages/Admin/AdminPage.jsx";
-import AdminUsers from "./pages/AdminUsers/AdminUsers.jsx";
-import CheckoutPage from "./pages/CheckoutPage/CheckoutPage.jsx";
-import OrderConfirmationPage from "./pages/OrderConfirmationPage/OrderConfirmationPage.jsx";
-import OrdersPage from "./pages/OrdersPage/OrdersPage.jsx";
-import OrderDetailsPage from "./pages/OrderDetailsPage/OrderDetailsPage.jsx";
-import ProfilePage from "./pages/ProfilePage/ProfilePage.jsx";
+import NotFoundPage from "./pages/NotFoundPage/NotFoundPage.jsx";
+
+// Lazy-loaded secondary & account pages
+const CheckoutPage = lazy(() => import("./pages/CheckoutPage/CheckoutPage.jsx"));
+const OrderConfirmationPage = lazy(() => import("./pages/OrderConfirmationPage/OrderConfirmationPage.jsx"));
+const OrdersPage = lazy(() => import("./pages/OrdersPage/OrdersPage.jsx"));
+const OrderDetailsPage = lazy(() => import("./pages/OrderDetailsPage/OrderDetailsPage.jsx"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage/ProfilePage.jsx"));
+const CustomerDashboard = lazy(() => import("./pages/CustomerDashboard/CustomerDashboard.jsx"));
+
+// Lazy-loaded Admin Portal Chunks
+const AdminLayout = lazy(() => import("./layouts/AdminLayout/AdminLayout.jsx"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard/AdminDashboard.jsx"));
+const AdminProducts = lazy(() => import("./pages/AdminProducts/AdminProducts.jsx"));
+const AdminOrders = lazy(() => import("./pages/AdminOrders/AdminOrders.jsx"));
+const AdminChat = lazy(() => import("./pages/AdminChat/AdminChat.jsx"));
+const AdminUsers = lazy(() => import("./pages/AdminUsers/AdminUsers.jsx"));
+const AdminInventory = lazy(() => import("./pages/AdminInventory/AdminInventory.jsx"));
+const AdminCoupons = lazy(() => import("./pages/AdminCoupons/AdminCoupons.jsx"));
+const AdminReports = lazy(() => import("./pages/AdminReports/AdminReports.jsx"));
+const AdminBanners = lazy(() => import("./pages/AdminBanners/AdminBanners.jsx"));
+const AdminAuditLogs = lazy(() => import("./pages/AdminAuditLogs/AdminAuditLogs.jsx"));
 
 function App() {
+  const location = useLocation();
+  const isAdminPath = location.pathname.startsWith("/admin");
+
   return (
     <>
-      <Navbar />
-      <Routes>
-        {/* Public routes */}
-        <Route path="/" element={<Home />} />
-        <Route path="/products" element={<ProductsPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
-        <Route path="/google" element={<GoogleLoginPage />} />
-        <Route path="/wishlist" element={<WishlistPage />} />
+      {!isAdminPath && <Navbar />}
 
-        {/* Cart — accessible to all but checkout inside requires auth */}
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="/bag" element={<CartPage />} />
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          {/* Public customer routes */}
+          <Route path="/" element={<Home />} />
+          <Route path="/products" element={<ProductsPage />} />
+          <Route path="/products/:id" element={<ProductDetailsPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/google" element={<Navigate to="/login" replace />} />
+          <Route path="/wishlist" element={<WishlistPage />} />
 
-        {/* Protected — any authenticated user */}
-        <Route
-          path="/checkout"
-          element={
-            <ProtectedRoute>
-              <CheckoutPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/order-confirmation"
-          element={
-            <ProtectedRoute>
-              <OrderConfirmationPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/orders"
-          element={
-            <ProtectedRoute>
-              <OrdersPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/orders/:id"
-          element={
-            <ProtectedRoute>
-              <OrderDetailsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/profile"
-          element={
-            <ProtectedRoute>
-              <ProfilePage />
-            </ProtectedRoute>
-          }
-        />
+          {/* Customer Dashboard */}
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute userOnly>
+                <CustomerDashboard />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Protected — admin only */}
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute adminOnly>
-              <AdminPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/users"
-          element={
-            <ProtectedRoute adminOnly>
-              <AdminUsers />
-            </ProtectedRoute>
-          }
-        />
-      </Routes>
-      <Footer />
+          {/* Cart & Checkout */}
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/bag" element={<CartPage />} />
+          <Route
+            path="/checkout"
+            element={
+              <ProtectedRoute userOnly>
+                <CheckoutPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/order-confirmation"
+            element={
+              <ProtectedRoute userOnly>
+                <OrderConfirmationPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/orders"
+            element={
+              <ProtectedRoute userOnly>
+                <OrdersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/orders/:id"
+            element={
+              <ProtectedRoute userOnly>
+                <OrderDetailsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Dedicated Production Admin Portal with Layout */}
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute adminOnly>
+                <AdminLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<AdminDashboard />} />
+            <Route path="products" element={<AdminProducts />} />
+            <Route path="orders" element={<AdminOrders />} />
+            <Route path="inventory" element={<AdminInventory />} />
+            <Route path="coupons" element={<AdminCoupons />} />
+            <Route path="reports" element={<AdminReports />} />
+            <Route path="banners" element={<AdminBanners />} />
+            <Route path="chat" element={<AdminChat />} />
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="audit-logs" element={<AdminAuditLogs />} />
+          </Route>
+
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
+
+      {!isAdminPath && <CustomerChatWidget />}
+      {!isAdminPath && <Footer />}
     </>
   );
 }

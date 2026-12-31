@@ -1,21 +1,20 @@
-import { useTheme } from "../../../context/ThemeContext";
-import "./ThemeToggle.css";
+import { useTheme } from "../../../context/useTheme.js";
 function ThemeToggle() {
-  const { theme, toggleTheme, isDark } = useTheme();
+  const { toggleTheme, isDark } = useTheme();
 
   return (
-    <div className="theme-toggle-wrapper">
+    <div className="ml-[15px] flex items-center justify-center max-[768px]:ml-[10px]">
       <button
-        className={`theme-toggle-btn ${isDark ? "dark" : "light"} [background:transparent] [border:none] [cursor:pointer] [padding:0] [display:flex] [align-items:center] [justify-content:center] [transition:transform_0.2s_ease] hover:[transform:scale(1.05)] active:[transform:scale(0.95)] focus:[outline:none] [opacity:1] [animation:iconPop_0.4s_cubic-bezier(0.4,_0,_0.2,_1)] [animation:iconPop_0.4s_cubic-bezier(0.4,_0,_0.2,_1),_rotateSun_20s_linear_infinite]`}
+        className="group flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 transition-transform duration-200 hover:scale-[1.05] active:scale-[0.95] focus:outline-none focus-visible:[&_.toggle-track]:outline focus-visible:[&_.toggle-track]:outline-2 focus-visible:[&_.toggle-track]:outline-[var(--primary-color)] focus-visible:[&_.toggle-track]:outline-offset-2 motion-reduce:transition-none"
         onClick={toggleTheme}
         aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
         title={`Switch to ${isDark ? "light" : "dark"} mode`}
       >
-        <div className="toggle-track">
-          <div className="toggle-thumb">
-            <div className="icon-container">
+        <div className="relative h-[26px] w-[50px] rounded-[50px] border-2 border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-[inset_0_2px_4px_rgba(0,0,0,0.1)] transition-all duration-300 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] group-hover:border-[var(--primary-color)] group-hover:shadow-[0_0_0_3px_var(--primary-light),inset_0_2px_4px_rgba(0,0,0,0.1)] max-[768px]:h-6 max-[768px]:w-11 motion-reduce:transition-none">
+          <div className={`absolute left-[2px] top-[2px] flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--primary-color),var(--secondary-color))] shadow-[0_2px_6px_rgba(0,0,0,0.2)] transition-all duration-300 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] group-hover:shadow-[0_0_15px_rgba(255,63,108,0.5),0_2px_6px_rgba(0,0,0,0.2)] max-[768px]:h-4 max-[768px]:w-4 motion-reduce:transition-none ${isDark ? "left-[26px] bg-[linear-gradient(135deg,#667eea,#764ba2)] max-[768px]:left-[22px] group-hover:shadow-[0_0_15px_rgba(102,126,234,0.5),0_2px_6px_rgba(0,0,0,0.2)]" : ""}`}>
+            <div className="relative flex h-4 w-4 items-center justify-center">
               <svg
-                className={`icon sun-icon ${!isDark ? "active" : ""} [position:absolute] [top:50%] [left:50%] [transform:translate(-50%,_-50%)] [color:white] [transition:all_0.3s_cubic-bezier(0.4,_0,_0.2,_1)] [opacity:0] [transform-origin:center] [opacity:1] [animation:iconPop_0.4s_cubic-bezier(0.4,_0,_0.2,_1)] [animation:iconPop_0.4s_cubic-bezier(0.4,_0,_0.2,_1),_rotateSun_20s_linear_infinite] [stroke-width:2.5]`}
+                className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 origin-center text-white opacity-0 transition-[opacity,scale,rotate] duration-[400ms] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [stroke-width:2.5] motion-reduce:transition-none motion-reduce:animate-none ${!isDark ? "rotate-0 scale-100 animate-[spin_20s_linear_infinite] opacity-100" : "rotate-[-180deg] scale-0 animate-none"}`}
                 width="16"
                 height="16"
                 viewBox="0 0 24 24"
@@ -35,7 +34,7 @@ function ThemeToggle() {
               </svg>
 
               <svg
-                className={`icon moon-icon ${isDark ? "active" : ""} [position:absolute] [top:50%] [left:50%] [transform:translate(-50%,_-50%)] [color:white] [transition:all_0.3s_cubic-bezier(0.4,_0,_0.2,_1)] [opacity:0] [transform-origin:center] [opacity:1] [animation:iconPop_0.4s_cubic-bezier(0.4,_0,_0.2,_1)] [animation:iconPop_0.4s_cubic-bezier(0.4,_0,_0.2,_1),_rotateSun_20s_linear_infinite] [stroke-width:2.5]`}
+                className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 origin-center text-white opacity-0 transition-[opacity,scale,rotate] duration-[400ms] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [stroke-width:2.5] motion-reduce:transition-none ${isDark ? "rotate-0 scale-100 opacity-100" : "rotate-[-180deg] scale-0"}`}
                 width="16"
                 height="16"
                 viewBox="0 0 24 24"

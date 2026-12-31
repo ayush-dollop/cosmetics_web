@@ -1,115 +1,114 @@
-import "./KidsDropdown.css";
 function KidsDropdown() {
     return (
-        <div className="kids-dropdown">
-            <div className="kids-dropdown-container">
+        <div className="absolute top-full left-[532px] z-[999] max-w-[1200px] -translate-x-1/2 -translate-y-[10px] rounded-lg bg-white p-10 opacity-0 invisible shadow-[0_4px_12px_rgba(0,0,0,0.15)] transition-all duration-300 ease-[ease] group-hover:translate-y-0 group-hover:visible group-hover:opacity-100 max-[1200px]:w-[95vw] max-[1200px]:p-[30px] max-[768px]:hidden w-[68vw]">
+            <div className="grid grid-cols-5 gap-[30px] max-[1200px]:grid-cols-4 max-[1200px]:gap-[25px] max-[992px]:grid-cols-3 max-[992px]:gap-5">
                 {/* Boys Clothing Section */}
-                <div className="dropdown-column">
-                    <h3 className="column-title">Boys Clothing</h3>
-                    <ul className="dropdown-list">
-                        <li><a href="#boys-tshirts">T-Shirts</a></li>
-                        <li><a href="#boys-shirts">Shirts</a></li>
-                        <li><a href="#boys-shorts">Shorts</a></li>
-                        <li><a href="#boys-jeans">Jeans</a></li>
-                        <li><a href="#boys-trousers">Trousers</a></li>
-                        <li><a href="#boys-clothing-sets">Clothing Sets</a></li>
-                        <li><a href="#boys-ethnic">Ethnic Wear</a></li>
-                        <li><a href="#boys-track-pants">Track Pants & Pyjamas</a></li>
-                        <li><a href="#boys-jacket">Jacket, Sweater & Sweatshirts</a></li>
-                        <li><a href="#boys-party">Party Wear</a></li>
-                        <li><a href="#boys-innerwear">Innerwear & Thermals</a></li>
-                        <li><a href="#boys-nightwear">Nightwear & Loungewear</a></li>
-                        <li><a href="#boys-value">Value Packs</a></li>
+                <div className="flex flex-col gap-5">
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#ff3f6c] max-[992px]:text-[13px]">Boys Clothing</h3>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                        <li><a href="#boys-tshirts" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">T-Shirts</a></li>
+                        <li><a href="#boys-shirts" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Shirts</a></li>
+                        <li><a href="#boys-shorts" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Shorts</a></li>
+                        <li><a href="#boys-jeans" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Jeans</a></li>
+                        <li><a href="#boys-trousers" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Trousers</a></li>
+                        <li><a href="#boys-clothing-sets" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Clothing Sets</a></li>
+                        <li><a href="#boys-ethnic" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Ethnic Wear</a></li>
+                        <li><a href="#boys-track-pants" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Track Pants & Pyjamas</a></li>
+                        <li><a href="#boys-jacket" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Jacket, Sweater & Sweatshirts</a></li>
+                        <li><a href="#boys-party" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Party Wear</a></li>
+                        <li><a href="#boys-innerwear" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Innerwear & Thermals</a></li>
+                        <li><a href="#boys-nightwear" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Nightwear & Loungewear</a></li>
+                        <li><a href="#boys-value" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Value Packs</a></li>
                     </ul>
                 </div>
 
                 {/* Girls Clothing Section */}
-                <div className="dropdown-column">
-                    <h3 className="column-title">Girls Clothing</h3>
-                    <ul className="dropdown-list">
-                        <li><a href="#girls-dresses">Dresses</a></li>
-                        <li><a href="#girls-tops">Tops</a></li>
-                        <li><a href="#girls-tshirts">Tshirts</a></li>
-                        <li><a href="#girls-clothing-sets">Clothing Sets</a></li>
-                        <li><a href="#girls-lehenga">Lehenga choli</a></li>
-                        <li><a href="#girls-kurta">Kurta Sets</a></li>
-                        <li><a href="#girls-party">Party wear</a></li>
-                        <li><a href="#girls-dungarees">Dungarees & Jumpsuits</a></li>
-                        <li><a href="#girls-skirts">Skirts & shorts</a></li>
-                        <li><a href="#girls-tights">Tights & Leggings</a></li>
-                        <li><a href="#girls-jeans">Jeans, Trousers & Capris</a></li>
-                        <li><a href="#girls-jacket">Jacket, Sweater & Sweatshirts</a></li>
-                        <li><a href="#girls-innerwear">Innerwear & Thermals</a></li>
-                        <li><a href="#girls-nightwear">Nightwear & Loungewear</a></li>
-                        <li><a href="#girls-value">Value Packs</a></li>
+                <div className="flex flex-col gap-5">
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#ff3f6c] max-[992px]:text-[13px]">Girls Clothing</h3>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                        <li><a href="#girls-dresses" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Dresses</a></li>
+                        <li><a href="#girls-tops" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Tops</a></li>
+                        <li><a href="#girls-tshirts" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Tshirts</a></li>
+                        <li><a href="#girls-clothing-sets" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Clothing Sets</a></li>
+                        <li><a href="#girls-lehenga" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Lehenga choli</a></li>
+                        <li><a href="#girls-kurta" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Kurta Sets</a></li>
+                        <li><a href="#girls-party" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Party wear</a></li>
+                        <li><a href="#girls-dungarees" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Dungarees & Jumpsuits</a></li>
+                        <li><a href="#girls-skirts" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Skirts & shorts</a></li>
+                        <li><a href="#girls-tights" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Tights & Leggings</a></li>
+                        <li><a href="#girls-jeans" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Jeans, Trousers & Capris</a></li>
+                        <li><a href="#girls-jacket" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Jacket, Sweater & Sweatshirts</a></li>
+                        <li><a href="#girls-innerwear" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Innerwear & Thermals</a></li>
+                        <li><a href="#girls-nightwear" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Nightwear & Loungewear</a></li>
+                        <li><a href="#girls-value" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Value Packs</a></li>
                     </ul>
                 </div>
 
                 {/* Footwear & Toys Section */}
-                <div className="dropdown-column">
-                    <h3 className="column-title">Footwear</h3>
-                    <ul className="dropdown-list">
-                        <li><a href="#kids-casual-shoes">Casual Shoes</a></li>
-                        <li><a href="#kids-flipflops">Flipflops</a></li>
-                        <li><a href="#kids-sports-shoes">Sports Shoes</a></li>
-                        <li><a href="#kids-flats">Flats</a></li>
-                        <li><a href="#kids-sandals">Sandals</a></li>
-                        <li><a href="#kids-heels">Heels</a></li>
-                        <li><a href="#kids-school-shoes">School Shoes</a></li>
-                        <li><a href="#kids-socks">Socks</a></li>
+                <div className="flex flex-col gap-5">
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#ff3f6c] max-[992px]:text-[13px]">Footwear</h3>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                        <li><a href="#kids-casual-shoes" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Casual Shoes</a></li>
+                        <li><a href="#kids-flipflops" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Flipflops</a></li>
+                        <li><a href="#kids-sports-shoes" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Sports Shoes</a></li>
+                        <li><a href="#kids-flats" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Flats</a></li>
+                        <li><a href="#kids-sandals" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Sandals</a></li>
+                        <li><a href="#kids-heels" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Heels</a></li>
+                        <li><a href="#kids-school-shoes" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">School Shoes</a></li>
+                        <li><a href="#kids-socks" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Socks</a></li>
                     </ul>
                     
-                    <h3 className="column-title">Toys & Games</h3>
-                    <ul className="dropdown-list">
-                        <li><a href="#learning-development">Learning & Development</a></li>
-                        <li><a href="#activity-toys">Activity Toys</a></li>
-                        <li><a href="#soft-toys">Soft Toys</a></li>
-                        <li><a href="#action-figure">Action Figure / Play set</a></li>
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#ff3f6c] max-[992px]:text-[13px]">Toys & Games</h3>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                        <li><a href="#learning-development" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Learning & Development</a></li>
+                        <li><a href="#activity-toys" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Activity Toys</a></li>
+                        <li><a href="#soft-toys" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Soft Toys</a></li>
+                        <li><a href="#action-figure" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Action Figure / Play set</a></li>
                     </ul>
                 </div>
 
                 {/* Infants & Home Section */}
-                <div className="dropdown-column">
-                    <h3 className="column-title">Infants</h3>
-                    <ul className="dropdown-list">
-                        <li><a href="#bodysuits">Bodysuits</a></li>
-                        <li><a href="#rompers">Rompers & Sleepsuits</a></li>
-                        <li><a href="#infant-clothing-sets">Clothing Sets</a></li>
-                        <li><a href="#infant-tshirts">Tshirts & Tops</a></li>
-                        <li><a href="#infant-dresses">Dresses</a></li>
-                        <li><a href="#infant-bottom">Bottom wear</a></li>
-                        <li><a href="#infant-winter">Winter Wear</a></li>
-                        <li><a href="#infant-innerwear">Innerwear & Sleepwear</a></li>
-                        <li><a href="#infant-care">Infant Care</a></li>
+                <div className="flex flex-col gap-5">
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#ff3f6c] max-[992px]:text-[13px]">Infants</h3>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                        <li><a href="#bodysuits" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Bodysuits</a></li>
+                        <li><a href="#rompers" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Rompers & Sleepsuits</a></li>
+                        <li><a href="#infant-clothing-sets" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Clothing Sets</a></li>
+                        <li><a href="#infant-tshirts" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Tshirts & Tops</a></li>
+                        <li><a href="#infant-dresses" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Dresses</a></li>
+                        <li><a href="#infant-bottom" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Bottom wear</a></li>
+                        <li><a href="#infant-winter" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Winter Wear</a></li>
+                        <li><a href="#infant-innerwear" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Innerwear & Sleepwear</a></li>
+                        <li><a href="#infant-care" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Infant Care</a></li>
                     </ul>
                     
-                    <h3 className="column-title">Home & Bath</h3>
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#ff3f6c] max-[992px]:text-[13px]">Home & Bath</h3>
                     
-                    <h3 className="column-title">Personal Care</h3>
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#ff3f6c] max-[992px]:text-[13px]">Personal Care</h3>
                 </div>
 
                 {/* Kids Accessories & Brands Section */}
-                <div className="dropdown-column">
-                    <h3 className="column-title">Kids Accessories</h3>
-                    <ul className="dropdown-list">
-                        <li><a href="#bags-backpacks">Bags & Backpacks</a></li>
-                        <li><a href="#kids-watches">Watches</a></li>
-                        <li><a href="#jewellery-hair">Jewellery & Hair accessory</a></li>
-                        <li><a href="#kids-sunglasses">Sunglasses</a></li>
-                        <li><a href="#masks-protective">Masks & Protective Gears</a></li>
-                        <li><a href="#caps-hats">Caps & Hats</a></li>
+                <div className="flex flex-col gap-5">
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#ff3f6c] max-[992px]:text-[13px]">Kids Accessories</h3>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                        <li><a href="#bags-backpacks" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Bags & Backpacks</a></li>
+                        <li><a href="#kids-watches" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Watches</a></li>
+                        <li><a href="#jewellery-hair" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Jewellery & Hair accessory</a></li>
+                        <li><a href="#kids-sunglasses" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Sunglasses</a></li>
+                        <li><a href="#masks-protective" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Masks & Protective Gears</a></li>
+                        <li><a href="#caps-hats" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Caps & Hats</a></li>
                     </ul>
                     
-                    <h3 className="column-title">Brands</h3>
-                    <ul className="dropdown-list">
-                        <li><a href="#hm">H&M</a></li>
-                        <li><a href="#max-kids">Max Kids</a></li>
-                        <li><a href="#pantaloons">Pantaloons</a></li>
-                        <li><a href="#ucb-kids">United Colors Of Benetton Kids</a></li>
-                        <li><a href="#yk">YK</a></li>
-                        <li><a href="#uspolo-kids">U.S. Polo Assn. Kids</a></li>
-                        <li><a href="#mothercare">Mothercare</a></li>
-                        <li><a href="#hrx">HRX</a></li>
+                    <h3 className="mb-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-bold uppercase tracking-[0.5px] text-[#ff3f6c] max-[992px]:text-[13px]">Brands</h3>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                        <li><a href="#hm" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">H&M</a></li>
+                        <li><a href="#max-kids" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Max Kids</a></li>
+                        <li><a href="#pantaloons" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Pantaloons</a></li>
+                        <li><a href="#ucb-kids" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">United Colors Of Benetton Kids</a></li>
+                        <li><a href="#yk" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">YK</a></li>
+                        <li><a href="#uspolo-kids" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">U.S. Polo Assn. Kids</a></li>
+                        <li><a href="#mothercare" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">Mothercare</a></li>
+                        <li><a href="#hrx" className="block py-1 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-normal text-[#282c3f] no-underline transition-all duration-200 hover:translate-x-0.5 hover:font-semibold hover:text-[#ff3f6c] max-[992px]:text-[13px]">HRX</a></li>
                     </ul>
                 </div>
             </div>

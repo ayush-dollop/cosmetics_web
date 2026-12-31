@@ -1,12 +1,17 @@
 const orderService = require("../services/order.service");
+const { recordAuditLog } = require("../services/auditLog.service");
 
 const createOrder = async (req, res) => {
-  const order = await orderService.createOrder(req.user.id, req.body);
+  const { order, confirmationEmailSent } = await orderService.createOrder(
+    req.user.id,
+    req.body,
+  );
 
   res.status(201).json({
     success: true,
     message: "Order placed successfully",
     data: order,
+    confirmationEmailSent,
   });
 };
 
@@ -21,11 +26,7 @@ const getMyOrders = async (req, res) => {
 };
 
 const getOrderById = async (req, res) => {
-  const order = await orderService.getOrderById(
-    req.params.id,
-    req.user.id,
-    req.user.role === "admin",
-  );
+  const order = await orderService.getOrderById(req.params.id, req.user);
 
   res.status(200).json({
     success: true,
@@ -35,7 +36,16 @@ const getOrderById = async (req, res) => {
 };
 
 const cancelOrder = async (req, res) => {
-  const order = await orderService.cancelOrder(req.user.id, req.params.id);
+  const order = await orderService.cancelOrder(req.params.id, req.user);
+
+  recordAuditLog({
+    req,
+    action: "ORDER_CANCELLED",
+    targetType: "Order",
+    targetId: order._id,
+    targetLabel: order.orderNumber,
+    details: { cancelledBy: req.user.role },
+  });
 
   res.status(200).json({
     success: true,
@@ -60,9 +70,59 @@ const updateOrderStatus = async (req, res) => {
     req.body.status,
   );
 
+  recordAuditLog({
+    req,
+    action: "ORDER_STATUS_CHANGED",
+    targetType: "Order",
+    targetId: order._id,
+    targetLabel: order.orderNumber,
+    details: { newStatus: req.body.status },
+  });
+
   res.status(200).json({
     success: true,
     message: "Order status updated successfully",
+    data: order,
+  });
+};
+
+const requestReturn = async (req, res) => {
+  const { reason, comments } = req.body;
+  const order = await orderService.requestReturn(
+    req.params.id,
+    req.user.id,
+    reason,
+    comments
+  );
+
+  res.status(200).json({
+    success: true,
+    message: "Return request submitted successfully",
+    data: order,
+  });
+};
+
+const processReturnRefund = async (req, res) => {
+  const { approved, rejectionReason } = req.body;
+  const order = await orderService.processReturnRefund(
+    req.params.id,
+    req.user,
+    approved !== false,
+    rejectionReason
+  );
+
+  recordAuditLog({
+    req,
+    action: approved !== false ? "RETURN_REFUND_APPROVED" : "RETURN_REFUND_REJECTED",
+    targetType: "Order",
+    targetId: order._id,
+    targetLabel: order.orderNumber,
+    details: { approved, rejectionReason, refundAmount: order.total },
+  });
+
+  res.status(200).json({
+    success: true,
+    message: approved !== false ? "Return approved and refund processed" : "Return request rejected",
     data: order,
   });
 };
@@ -74,4 +134,6 @@ module.exports = {
   cancelOrder,
   getAllOrders,
   updateOrderStatus,
+  requestReturn,
+  processReturnRefund,
 };

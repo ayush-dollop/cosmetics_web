@@ -11,189 +11,198 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/effect-coverflow";
 import { useNavigate } from "react-router-dom";
-import { useToast } from "../../../components/common/Toast/Toast.jsx";
-import "./HeroSection.css";
+import { FiStar } from "react-icons/fi";
+import { useToast } from "../../../components/common/Toast/useToast.js";
 function HeroSection() {
   const navigate = useNavigate();
   const toast = useToast();
   const products = [
     {
       id: 1,
-      title: "Premium Wireless Headphones",
-      category: "Electronics",
-      price: 129.99,
-      originalPrice: 169.99,
+      title: "Soft Pinch Liquid Blush",
+      category: "Blush",
+      brand: "Rare Beauty",
+      price: 3200,
+      originalPrice: 3500,
       image:
-        "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=600&h=600&fit=crop",
       rating: 4.8,
       reviews: 245,
-      discount: 23,
+      discount: 9,
       badge: "Best Seller",
     },
     {
       id: 2,
-      title: "Designer Leather Handbag",
-      category: "Fashion",
-      price: 199.99,
-      originalPrice: 299.99,
+      title: "Dior Addict Lip Glow Balm",
+      category: "Lip Care",
+      brand: "Dior",
+      price: 4400,
+      originalPrice: 4800,
       image:
-        "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=600&h=600&fit=crop",
       rating: 4.9,
       reviews: 189,
-      discount: 33,
-      badge: "Trending",
+      discount: 8,
+      badge: "Couture Glow",
     },
     {
       id: 3,
-      title: "Smart Fitness Watch",
-      category: "Wearables",
-      price: 249.99,
-      originalPrice: 349.99,
+      title: "Positive Light Silky Highlighter",
+      category: "Highlighter",
+      brand: "Rare Beauty",
+      price: 3500,
+      originalPrice: 3800,
       image:
-        "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&h=600&fit=crop",
+        "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=600&h=600&fit=crop",
       rating: 4.7,
-      reviews: 312,
-      discount: 29,
-      badge: "Hot Deal",
+      reviews: 142,
+      discount: 8,
+      badge: "Trending",
     },
     {
       id: 4,
-      title: "Classic Denim Jacket",
-      category: "Clothing",
-      price: 89.99,
-      originalPrice: 149.99,
+      title: "Nude Obsessions Eyeshadow Palette",
+      category: "Eyeshadow",
+      brand: "Huda Beauty",
+      price: 2900,
+      originalPrice: 3200,
       image:
-        "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&h=600&fit=crop",
-      rating: 4.6,
-      reviews: 156,
-      discount: 40,
-      badge: "Sale",
+        "https://images.unsplash.com/photo-1583241800698-e8ab01830a07?w=600&h=600&fit=crop",
+      rating: 4.7,
+      reviews: 312,
+      discount: 9,
+      badge: "Hot Deal",
     },
     {
       id: 5,
-      title: "Professional Camera Lens",
-      category: "Photography",
-      price: 599.99,
-      originalPrice: 799.99,
+      title: "Gloss Bomb Universal Luminizer",
+      category: "Lip Gloss",
+      brand: "Fenty Beauty",
+      price: 2450,
+      originalPrice: 2800,
       image:
-        "https://images.unsplash.com/photo-1606400082777-ef05f3c5cde2?w=600&h=600&fit=crop",
-      rating: 4.9,
-      reviews: 98,
-      discount: 25,
-      badge: "Premium",
+        "https://images.unsplash.com/photo-1560769629-975ec94e6a86?w=600&h=600&fit=crop",
+      rating: 4.8,
+      reviews: 267,
+      discount: 13,
+      badge: "Top Rated",
     },
     {
       id: 6,
-      title: "Luxury Perfume Set",
-      category: "Beauty",
-      price: 149.99,
-      originalPrice: 199.99,
+      title: "Libre Eau De Parfum Intense",
+      category: "Perfume",
+      brand: "Yves Saint Laurent",
+      price: 8900,
+      originalPrice: 9800,
       image:
-        "https://images.unsplash.com/photo-1541643600914-78b084683601?w=600&h=600&fit=crop",
-      rating: 4.8,
-      reviews: 267,
-      discount: 25,
-      badge: "New",
+        "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=600&h=600&fit=crop",
+      rating: 4.9,
+      reviews: 98,
+      discount: 10,
+      badge: "Luxury Scent",
     },
     {
       id: 7,
-      title: "Running Sneakers Pro",
-      category: "Sports",
-      price: 119.99,
-      originalPrice: 179.99,
+      title: "Retro Matte Lipstick - Ruby Woo",
+      category: "Lipstick",
+      brand: "MAC Cosmetics",
+      price: 2150,
+      originalPrice: 2400,
       image:
-        "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&h=600&fit=crop",
-      rating: 4.7,
+        "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=600&h=600&fit=crop",
+      rating: 4.9,
       reviews: 423,
-      discount: 33,
-      badge: "Popular",
+      discount: 10,
+      badge: "Iconic",
     },
     {
       id: 8,
-      title: "Minimalist Backpack",
-      category: "Accessories",
-      price: 79.99,
-      originalPrice: 119.99,
+      title: "Lip Sleeping Mask - Berry Hydration",
+      category: "Lip Care",
+      brand: "Laneige",
+      price: 1450,
+      originalPrice: 1750,
       image:
-        "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&h=600&fit=crop",
-      rating: 4.5,
-      reviews: 178,
-      discount: 33,
-      badge: "Eco-Friendly",
+        "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=600&h=600&fit=crop",
+      rating: 4.9,
+      reviews: 356,
+      discount: 17,
+      badge: "Cult Favorite",
     },
     {
       id: 9,
-      title: "Vintage Sunglasses",
-      category: "Eyewear",
-      price: 159.99,
-      originalPrice: 229.99,
+      title: "Hyaluronic Acid 2% + B5 Serum",
+      category: "Serum",
+      brand: "The Ordinary",
+      price: 850,
+      originalPrice: 1050,
       image:
-        "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600&h=600&fit=crop",
-      rating: 4.6,
-      reviews: 134,
-      discount: 30,
-      badge: "Limited",
+        "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=600&h=600&fit=crop",
+      rating: 4.7,
+      reviews: 512,
+      discount: 19,
+      badge: "Clinical",
     },
     {
       id: 10,
-      title: "Wireless Earbuds Pro",
-      category: "Audio",
-      price: 179.99,
-      originalPrice: 249.99,
+      title: "Brazilian Bum Bum Body Cream",
+      category: "Body Cream",
+      brand: "Sol de Janeiro",
+      price: 3600,
+      originalPrice: 4000,
       image:
-        "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=600&h=600&fit=crop",
-      rating: 4.8,
+        "https://images.unsplash.com/photo-1617897903246-719242758050?w=600&h=600&fit=crop",
+      rating: 4.9,
       reviews: 289,
-      discount: 28,
-      badge: "Top Rated",
+      discount: 10,
+      badge: "Award Winner",
     },
   ];
 
   const handleAddToCart = (product) => {
-    // Hero section products are curated showcase items, not real DB products.
-    // We show a toast and redirect to products page so they can buy real items.
-    toast.info("Browse our real products to add them to your bag!");
-    navigate("/products");
+    if (product?.category) {
+      navigate(`/products?search=${encodeURIComponent(product.category)}`);
+    } else {
+      navigate("/products");
+    }
   };
 
-  const showNotification = () => { }; // kept for backwards compat — replaced by toast
-
   return (
-    <section className="product-carousel-section">
+    <section className="relative overflow-hidden bg-[var(--bg-primary,#fff)] px-5 pb-[70px] pt-[110px] transition-[background] duration-300 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:z-0 before:h-[350px] before:bg-[linear-gradient(180deg,var(--primary-light,rgba(225,29,72,0.05))_0%,transparent_100%)] before:content-[''] max-[768px]:px-[15px] max-[768px]:pb-[60px] max-[768px]:pt-10 max-[480px]:px-[10px] max-[480px]:pb-[50px] max-[480px]:pt-[30px] [html[data-theme=dark]_&]:before:bg-[linear-gradient(180deg,rgba(99,102,241,0.05)_0%,transparent_100%)] motion-reduce:[&_*]:!transition-none motion-reduce:[&_*]:!animate-none">
       <motion.div
-        className="section-header"
+        className="relative z-[1] mx-auto mb-10 flex max-w-[1400px] items-center justify-between px-5 max-[1024px]:flex-col max-[1024px]:items-center max-[1024px]:gap-5 max-[1024px]:text-center"
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
       >
-        <div className="header-content">
+        <div className="flex-1">
           <motion.span
-            className="section-tag"
+            className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--primary-glow,rgba(225,29,72,0.2))] bg-[var(--primary-light,#ffe4e6)] px-4 py-2 text-[13px] font-bold tracking-[0.5px] text-[var(--primary-color,#e11d48)] max-[480px]:px-3 max-[480px]:py-1.5 max-[480px]:text-[11px]"
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2 }}
           >
-            ✨ Featured Collection
+            <FiStar className="text-sm fill-current" /> Featured Collection
           </motion.span>
           <motion.h2
-            className="section-title"
+            className="mb-[10px] mt-0 text-[42px] font-black leading-[1.2] tracking-[-1px] text-[var(--text-primary,#1e293b)] max-[1024px]:text-[32px] max-[768px]:text-[28px] max-[480px]:text-2xl [html[data-theme=dark]_&]:text-[#e8eaed]"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
           >
-            Trending Products
+            Luxury Beauty & Cosmetics
           </motion.h2>
           <motion.p
-            className="section-subtitle"
+            className="m-0 text-[17px] font-medium text-[var(--text-secondary,#64748b)] max-[768px]:text-[15px] max-[480px]:text-[14px] [html[data-theme=dark]_&]:text-[#94a3b8]"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
           >
-            Discover our handpicked collection of premium products
+            Curated makeup, skincare, and fragrance collections for your radiant glow
           </motion.p>
         </div>
         <motion.button
-          className="view-all-btn"
+          className="group flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--text-primary,#0f172a)] px-6 py-3 text-[14px] font-semibold tracking-[0.3px] text-[var(--text-inverse,#fff)] shadow-[var(--shadow-sm)] transition-all duration-[250ms] hover:-translate-y-0.5 hover:border-[var(--primary-color)] hover:bg-[var(--primary-color,#e11d48)] hover:text-white hover:shadow-[0_8px_20px_var(--primary-glow)] active:translate-y-0 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#ff6b35] focus-visible:outline-offset-2 max-[768px]:px-6 max-[768px]:py-3 max-[768px]:text-[13px] [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:translate-x-1"
           onClick={() => navigate("/products")}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
@@ -216,7 +225,7 @@ function HeroSection() {
       </motion.div>
 
       <motion.div
-        className="carousel-wrapper"
+        className="relative z-[1] mx-auto max-w-[1400px] px-[60px] max-[1024px]:px-[50px] max-[768px]:px-10 max-[480px]:px-[35px]"
         initial={{ opacity: 0, y: 50 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, delay: 0.6 }}
@@ -270,32 +279,32 @@ function HeroSection() {
               centeredSlides: true,
             },
           }}
-          className="products-swiper"
+          className="overflow-visible py-[30px] pb-[60px]"
         >
           {products.map((product) => (
             <SwiperSlide key={product.id}>
               <motion.div
-                className="product-card"
+                className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border-color,rgba(0,0,0,0.08))] bg-[var(--card-bg,#fff)] shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-all duration-[400ms] [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:border-[rgba(255,107,53,0.3)] hover:shadow-[0_12px_40px_rgba(0,0,0,0.12)] [html[data-theme=dark]_&]:border-[rgba(255,255,255,0.1)] [html[data-theme=dark]_&]:bg-[#1e293b] [html[data-theme=dark]_&]:hover:border-[rgba(255,107,53,0.4)] [html[data-theme=dark]_&]:hover:shadow-[0_12px_40px_rgba(0,0,0,0.4)]"
                 whileHover={{ y: -10 }}
                 transition={{ duration: 0.3 }}
               >
                 {product.badge && (
-                  <div className="product-badge-tag">
+                  <div className="absolute left-3 top-3 z-[2] rounded-full bg-[linear-gradient(135deg,#ff6b35_0%,#ff8c42_100%)] px-[14px] py-1.5 shadow-[0_2px_8px_rgba(255,107,53,0.3)] [&_span]:text-[11px] [&_span]:font-extrabold [&_span]:uppercase [&_span]:tracking-[0.5px] [&_span]:text-white">
                     <span>{product.badge}</span>
                   </div>
                 )}
 
-                <div className="product-img-wrapper">
+                <div className="relative flex h-[280px] w-full items-center justify-center overflow-hidden bg-[var(--card-image-bg,#f8f9fa)] p-5 max-[768px]:h-[220px] max-[480px]:h-[200px] [html[data-theme=dark]_&]:bg-[#0f172a]">
                   <img
                     src={product.image}
                     alt={product.title}
-                    className="product-img"
+                    className="h-full w-full object-cover transition-transform duration-500 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110"
                     loading="lazy"
                   />
 
-                  <div className="quick-view-overlay">
+                  <div className="absolute inset-0 flex items-center justify-center bg-[rgba(0,0,0,0.6)] opacity-0 backdrop-blur-[4px] transition-all duration-300 group-hover:opacity-100">
                     <button
-                      className="quick-view-btn"
+                      className="flex -translate-y-5 cursor-pointer items-center gap-2 rounded-full border-0 bg-white px-6 py-3 text-[13px] font-bold text-[#1e3a5f] transition-all duration-300 group-hover:translate-y-0 hover:-translate-y-0.5 hover:bg-[#ff6b35] hover:text-white"
                       onClick={() =>
                         navigate(`/products?search=${product.category}`)
                       }
@@ -316,43 +325,45 @@ function HeroSection() {
                   </div>
 
                   {product.discount && (
-                    <div className="discount-tag">
+                    <div className="absolute right-3 top-3 z-[2] rounded-full bg-[linear-gradient(135deg,#10b981_0%,#059669_100%)] px-3 py-1.5 shadow-[0_2px_8px_rgba(16,185,129,0.3)] [&_span]:text-[12px] [&_span]:font-extrabold [&_span]:text-white">
                       <span>-{product.discount}%</span>
                     </div>
                   )}
                 </div>
 
-                <div className="product-details">
-                  <div className="product-category">{product.category}</div>
-                  <h3 className="product-title">{product.title}</h3>
+                <div className="flex flex-1 flex-col gap-3 p-5 max-[480px]:p-4">
+                  <div className="inline-block w-fit rounded-full bg-[rgba(255,107,53,0.1)] px-3 py-[5px] text-[11px] font-bold uppercase tracking-[0.8px] text-[#ff6b35]">{product.category}</div>
+                  <h3 className="mb-0 mt-0 min-h-[44px] overflow-hidden text-ellipsis text-[16px] font-bold leading-[1.4] text-[var(--text-primary)] transition-colors duration-300 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] group-hover:text-[#ff6b35] max-[480px]:min-h-10 max-[480px]:text-[14px] [html[data-theme=dark]_&]:text-[#e8eaed]">{product.title}</h3>
 
-                  <div className="product-rating">
-                    <div className="stars">
+                  <div className="flex items-center gap-2">
+                    <div className="flex gap-0.5">
                       {[...Array(5)].map((_, i) => (
-                        <span
+                        <FiStar
                           key={i}
-                          className={`star ${i < Math.floor(product.rating) ? "filled" : ""} [font-size:16px] [color:#e2e8f0] [transition:color_0.3s_ease] [color:#fbbf24]`}
-                        >
-                          ★
-                        </span>
+                          className={`text-[14px] transition-colors duration-300 ${i < Math.floor(product.rating) ? "text-[#fbbf24] fill-current" : "text-[#e2e8f0]"}`}
+                        />
                       ))}
                     </div>
-                    <span className="rating-text">
+                    <span className="text-[13px] font-semibold text-[var(--text-secondary,#64748b)]">
                       {product.rating} ({product.reviews})
                     </span>
                   </div>
 
-                  <div className="product-price-row">
-                    <div className="price-group">
-                      <span className="current-price">${product.price}</span>
-                      <span className="original-price">
-                        ${product.originalPrice}
+                  <div className="mt-auto flex items-center justify-between gap-[10px] border-t border-[var(--border-color,#f1f5f9)] py-3 [html[data-theme=dark]_&]:border-[rgba(255,255,255,0.1)]">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-2xl font-black leading-none text-[var(--text-primary,#1e3a5f)] max-[480px]:text-xl [html[data-theme=dark]_&]:text-white">
+                        ₹{Number(product.price).toLocaleString("en-IN")}
                       </span>
+                      {product.originalPrice && (
+                        <span className="text-[16px] font-semibold text-[var(--text-muted,#94a3b8)] line-through">
+                          ₹{Number(product.originalPrice).toLocaleString("en-IN")}
+                        </span>
+                      )}
                     </div>
                   </div>
 
                   <motion.button
-                    className="add-cart-btn"
+                    className="relative mt-3 flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full border-0 bg-[var(--button-primary,#1e3a5f)] px-5 py-[14px] text-[14px] font-bold text-white shadow-[0_4px_16px_rgba(30,58,95,0.2)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#ff6b35] hover:shadow-[0_8px_24px_rgba(255,107,53,0.3)] active:translate-y-0 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#ff6b35] focus-visible:outline-offset-2 [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:scale-110"
                     onClick={() => handleAddToCart(product)}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
@@ -378,7 +389,7 @@ function HeroSection() {
         </Swiper>
 
         <motion.button
-          className="product-nav-prev product-nav-btn"
+          className="product-nav-prev absolute left-0 top-1/2 z-10 flex h-[50px] w-[50px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--border-color,rgba(0,0,0,0.1))] bg-[var(--card-bg,#fff)] text-[var(--text-primary,#1e3a5f)] shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-all duration-300 hover:border-transparent hover:bg-[#ff6b35] hover:text-white hover:shadow-[0_8px_24px_rgba(255,107,53,0.3)] [&.swiper-button-disabled]:cursor-not-allowed [&.swiper-button-disabled]:opacity-30 max-[1024px]:h-[45px] max-[1024px]:w-[45px] max-[768px]:h-10 max-[768px]:w-10 max-[480px]:h-[35px] max-[480px]:w-[35px] [html[data-theme=dark]_&]:border-[rgba(255,255,255,0.1)] [html[data-theme=dark]_&]:bg-[#1e293b] [html[data-theme=dark]_&]:text-[#e8eaed]"
           whileHover={{ scale: 1.1, x: -5 }}
           whileTap={{ scale: 0.9 }}
         >
@@ -395,7 +406,7 @@ function HeroSection() {
         </motion.button>
 
         <motion.button
-          className="product-nav-next product-nav-btn"
+          className="product-nav-next absolute right-0 top-1/2 z-10 flex h-[50px] w-[50px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--border-color,rgba(0,0,0,0.1))] bg-[var(--card-bg,#fff)] text-[var(--text-primary,#1e3a5f)] shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-all duration-300 hover:border-transparent hover:bg-[#ff6b35] hover:text-white hover:shadow-[0_8px_24px_rgba(255,107,53,0.3)] [&.swiper-button-disabled]:cursor-not-allowed [&.swiper-button-disabled]:opacity-30 max-[1024px]:h-[45px] max-[1024px]:w-[45px] max-[768px]:h-10 max-[768px]:w-10 max-[480px]:h-[35px] max-[480px]:w-[35px] [html[data-theme=dark]_&]:border-[rgba(255,255,255,0.1)] [html[data-theme=dark]_&]:bg-[#1e293b] [html[data-theme=dark]_&]:text-[#e8eaed]"
           whileHover={{ scale: 1.1, x: 5 }}
           whileTap={{ scale: 0.9 }}
         >
@@ -412,7 +423,7 @@ function HeroSection() {
         </motion.button>
       </motion.div>
 
-      <div className="product-pagination" />
+      <div className="mt-10 flex justify-center gap-2 [&_.swiper-pagination-bullet]:mx-1 [&_.swiper-pagination-bullet]:h-[10px] [&_.swiper-pagination-bullet]:w-[10px] [&_.swiper-pagination-bullet]:rounded-full [&_.swiper-pagination-bullet]:bg-[var(--text-muted,#cbd5e1)] [&_.swiper-pagination-bullet]:opacity-100 [&_.swiper-pagination-bullet]:transition-all [&_.swiper-pagination-bullet]:duration-300 [&_.swiper-pagination-bullet-active]:w-7 [&_.swiper-pagination-bullet-active]:rounded-[5px] [&_.swiper-pagination-bullet-active]:bg-[#ff6b35]" />
     </section>
   );
 }

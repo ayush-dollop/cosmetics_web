@@ -1,114 +1,142 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
-import { useToast } from "../../components/common/Toast/Toast.jsx";
-import "./CartPage.css";
+import { useNavigate, Link } from "react-router-dom";
+import { FiTag, FiX, FiCheck, FiShield, FiGift } from "react-icons/fi";
+import { useAuth } from "../../context/useAuth.js";
+import { getCart, removeFromCart, updateQuantity } from "../../services/cartService.js";
+import { useToast } from "../../components/common/Toast/useToast.js";
+import CartSkeleton from "../../components/common/Skeleton/CartSkeleton.jsx";
+import { FALLBACK_IMAGE } from "../../utils/resolveImage.js";
 
-function CartPage() {
+const AVAILABLE_COUPONS = [
+  {
+    code: "SAVE10",
+    discount: 10,
+    minOrder: 50,
+    type: "percent",
+    description: "10% off on vanity orders above ₹50",
+  },
+  {
+    code: "SAVE20",
+    discount: 20,
+    minOrder: 100,
+    type: "percent",
+    description: "20% off on orders above ₹100",
+  },
+  {
+    code: "FLAT50",
+    discount: 50,
+    minOrder: 200,
+    type: "flat",
+    description: "Flat ₹50 privilege discount on orders above ₹200",
+  },
+  {
+    code: "FIRST25",
+    discount: 25,
+    minOrder: 0,
+    type: "percent",
+    description: "25% welcome privilege for your first ritual",
+  },
+];
+
+export default function CartPage() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const toast = useToast();
 
   const [bagItems, setBagItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [cartError, setCartError] = useState("");
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [showCouponInput, setShowCouponInput] = useState(false);
 
-  const availableCoupons = [
-    {
-      code: "SAVE10",
-      discount: 10,
-      minOrder: 50,
-      type: "percent",
-      description: "10% off on orders above ₹50",
-    },
-    {
-      code: "SAVE20",
-      discount: 20,
-      minOrder: 100,
-      type: "percent",
-      description: "20% off on orders above ₹100",
-    },
-    {
-      code: "FLAT50",
-      discount: 50,
-      minOrder: 200,
-      type: "flat",
-      description: "Flat ₹50 off on orders above ₹200",
-    },
-    {
-      code: "FIRST25",
-      discount: 25,
-      minOrder: 0,
-      type: "percent",
-      description: "25% off for first order",
-    },
-  ];
-
   useEffect(() => {
-    try {
-      const cartData = JSON.parse(localStorage.getItem("cart")) || [];
-      const normalizedItems = Array.isArray(cartData)
-        ? cartData.map((item) => ({
-          ...item,
-          id: item.id || item._id || item.productId,
-          _id: item._id || item.id || item.productId,
-          productId: item.productId || item._id || item.id,
-        }))
-        : [];
-      setBagItems(normalizedItems);
-    } catch {
-      setBagItems([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    let active = true;
+    setLoading(true);
+    setCartError("");
 
-  const updateQuantity = (id, change) => {
-    const updatedItems = bagItems.map((item) => {
-      if (item.id === id) {
-        const newQuantity = Math.max(1, Math.min(10, item.quantity + change));
-        return { ...item, quantity: newQuantity };
-      }
-      return item;
-    });
-    setBagItems(updatedItems);
-    localStorage.setItem("cart", JSON.stringify(updatedItems));
-    toast.info("Quantity updated.");
+    getCart()
+      .then((items) => {
+        if (active) setBagItems(items || []);
+      })
+      .catch((error) => {
+        if (active) setCartError(error.message || "Unable to load your vanity bag.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated]);
+
+  const changeQuantity = async (id, change) => {
+    const item = bagItems.find((entry) => entry.id === id);
+    if (!item) return;
+
+    const newQuantity = Math.max(1, Math.min(10, item.quantity + change));
+    if (newQuantity === item.quantity) return;
+
+    const previousBag = [...bagItems];
+
+    setBagItems((prev) =>
+      prev.map((entry) =>
+        entry.id === id ? { ...entry, quantity: newQuantity } : entry,
+      ),
+    );
+
+    try {
+      const serverBag = await updateQuantity(id, newQuantity);
+      setBagItems(serverBag);
+      setCartError("");
+    } catch (error) {
+      setBagItems(previousBag);
+      setCartError(error.message || "Unable to update quantity.");
+      toast.error("Failed to update quantity. Restored.");
+    }
   };
 
-  const removeFromBag = (id) => {
-    const updatedItems = bagItems.filter((item) => item.id !== id);
-    setBagItems(updatedItems);
-    localStorage.setItem("cart", JSON.stringify(updatedItems));
-    toast.info("Product removed from your bag.");
+  const removeFromBag = async (id) => {
+    const previousBag = [...bagItems];
+    setBagItems((prev) => prev.filter((entry) => entry.id !== id));
+    toast.info("Product removed from your vanity bag.");
+
+    try {
+      const serverBag = await removeFromCart(id);
+      setBagItems(serverBag);
+      setCartError("");
+    } catch (error) {
+      setBagItems(previousBag);
+      setCartError(error.message || "Unable to remove this product.");
+      toast.error("Failed to remove product. Restored.");
+    }
   };
 
   const applyCoupon = () => {
-    const coupon = availableCoupons.find(
+    const coupon = AVAILABLE_COUPONS.find(
       (c) => c.code === couponCode.toUpperCase(),
     );
 
     if (!coupon) {
-      toast.error("Invalid coupon code.");
+      toast.error("Invalid privilege code.");
       return;
     }
 
     if (subtotal < coupon.minOrder) {
-      toast.error(`Minimum order of ₹${coupon.minOrder} required.`);
+      toast.error(`Minimum order of ₹${coupon.minOrder} required for this privilege.`);
       return;
     }
 
     setAppliedCoupon(coupon);
-    toast.success(`Coupon ${coupon.code} applied!`);
+    toast.success(`Privilege ${coupon.code} applied!`);
     setShowCouponInput(false);
     setCouponCode("");
   };
 
   const removeCoupon = () => {
     setAppliedCoupon(null);
-    toast.info("Coupon removed.");
+    toast.info("Privilege code removed.");
   };
 
   const subtotal = bagItems.reduce(
@@ -125,176 +153,218 @@ function CartPage() {
 
   if (loading) {
     return (
-      <div className="bag-loading">
-        <div className="bag-spinner"></div>
-        <p>Loading your bag...</p>
+      <div className="min-h-screen bg-[#FAF7F2] pt-28 pb-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="h-5 w-40 rounded bg-[#EDE3D8] mb-6 animate-pulse" />
+          <CartSkeleton />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="add-to-bag-page">
-      <div className="bag-container">
-        <div className="bag-breadcrumb">
-          <span onClick={() => navigate("/")}>Home</span>
-          <span className="separator">/</span>
-          <span className="active">Shopping Bag</span>
-        </div>
+    <div className="min-h-screen bg-[#FAF7F2] text-[#242120] pt-28 pb-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {cartError && (
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-medium text-rose-800"
+          >
+            {cartError}
+          </div>
+        )}
+
+        {/* Editorial Breadcrumb */}
+        <nav className="flex items-center gap-2 text-xs text-[#242120]/60 mb-6 uppercase tracking-wider">
+          <Link to="/" className="hover:text-[#3B2926] transition">Home</Link>
+          <span>/</span>
+          <span className="font-bold text-[#3B2926]">Your Vanity Bag</span>
+        </nav>
 
         {bagItems.length === 0 ? (
-          <div className="empty-bag">
-            <div className="empty-bag-icon">
-              <svg
-                width="120"
-                height="120"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-              >
-                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <path d="M16 10a4 4 0 0 1-8 0"></path>
+          /* Empty Bag State */
+          <div className="bg-white border border-[#EDE3D8] rounded-3xl p-16 sm:p-20 text-center max-w-xl mx-auto shadow-xs my-8">
+            <div className="w-16 h-16 rounded-full bg-[#FAF7F2] border border-[#EDE3D8] mx-auto flex items-center justify-center text-[#D9A6A0] mb-5">
+              <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
             </div>
-            <h2>Your bag is empty</h2>
-            <p>Add items to get started</p>
+            <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#D9A6A0]">
+              Vanity Bag
+            </span>
+            <h2 className="mt-1 font-serif text-3xl font-semibold text-[#3B2926]">
+              Your Bag is Empty
+            </h2>
+            <p className="mt-2 text-xs text-[#242120]/70 max-w-sm mx-auto mb-8 font-light leading-relaxed">
+              Discover our curated collection of clean skincare formulations, bespoke perfumes, and velvet cosmetics.
+            </p>
             <button
-              className="shop-now-btn"
+              type="button"
               onClick={() => navigate("/products")}
+              className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-[#3B2926] text-[#FAF7F2] text-xs font-bold uppercase tracking-[0.2em] hover:bg-[#242120] transition shadow-md hover:shadow-lg"
             >
-              Start Shopping
+              Explore Boutique Formulations
             </button>
           </div>
         ) : (
-          <div className="bag-content">
-            <div className="bag-items-section">
-              <div className="bag-items-container">
-                <div className="section-header">
-                  <h2>
-                    Shopping Bag ({bagItems.length}{" "}
-                    {bagItems.length === 1 ? "item" : "items"})
-                  </h2>
-                </div>
+          /* Active Bag Grid */
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* ── Left Column: Items List ──────────────────────────── */}
+            <div className="lg:col-span-8 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#EDE3D8]">
+                <h1 className="font-serif text-2xl font-semibold text-[#3B2926]">
+                  Vanity Selection ({bagItems.length}{" "}
+                  {bagItems.length === 1 ? "item" : "items"})
+                </h1>
+                <Link
+                  to="/products"
+                  className="text-xs font-bold uppercase tracking-wider text-[#D9A6A0] hover:text-[#3B2926] transition"
+                >
+                  + Add More Formulations
+                </Link>
+              </div>
 
-                <div className="bag-items-list">
-                  {bagItems.map((item, index) => (
-                    <div
-                      key={item.id}
-                      className="bag-item"
-                      style={{ animationDelay: `${index * 0.1}s` }}
-                    >
-                      <div className="item-image">
-                        <img
-                          src={item.image}
-                          alt={item.name || item.title}
-                          onError={(e) => {
-                            e.target.src =
-                              "https://via.placeholder.com/100x100?text=No+Image";
-                          }}
-                        />
+              <div className="space-y-4">
+                {bagItems.map((item) => (
+                  <div
+                    key={item.id}
+                    className="bg-white border border-[#EDE3D8] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row gap-5 items-center justify-between shadow-xs transition hover:border-[#3B2926]/30"
+                  >
+                    {/* Item Image */}
+                    <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl bg-[#FAF7F2] p-2 flex items-center justify-center shrink-0 overflow-hidden border border-[#EDE3D8]/60">
+                      <img
+                        src={item.image}
+                        alt={item.name || item.title}
+                        className="w-full h-full object-contain"
+                        onError={(e) => {
+                          e.target.src = FALLBACK_IMAGE;
+                        }}
+                      />
+                    </div>
+
+                    {/* Item Details */}
+                    <div className="flex-1 text-center sm:text-left min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#D9A6A0]">
+                        {item.brand || "Lumina"}
+                      </span>
+                      <h3 className="font-serif text-base font-semibold text-[#3B2926] truncate">
+                        {item.name || item.title}
+                      </h3>
+                      <p className="text-xs text-[#242120]/60 capitalize mt-0.5">
+                        {item.category || "Cosmetics"}
+                      </p>
+                      <p className="text-xs font-bold text-[#3B2926] mt-2">
+                        ₹{Number(item.price).toFixed(2)}{" "}
+                        <span className="font-normal text-[#242120]/50 text-[11px]">each</span>
+                      </p>
+                    </div>
+
+                    {/* Actions: Stepper & Subtotal */}
+                    <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-4">
+                      {/* Quantity Stepper */}
+                      <div className="flex items-center gap-2 border border-[#EDE3D8] rounded-full px-2 py-1 bg-[#FAF7F2]">
+                        <button
+                          type="button"
+                          onClick={() => changeQuantity(item.id, -1)}
+                          disabled={item.quantity === 1}
+                          className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-[#3B2926] hover:bg-white disabled:opacity-30 transition"
+                        >
+                          −
+                        </button>
+                        <span className="text-xs font-bold text-[#3B2926] w-5 text-center">
+                          {item.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => changeQuantity(item.id, 1)}
+                          disabled={item.quantity >= Math.min(10, Number(item.stock || 10))}
+                          className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-[#3B2926] hover:bg-white disabled:opacity-30 transition"
+                        >
+                          +
+                        </button>
                       </div>
 
-                      <div className="item-details">
-                        <div className="item-header">
-                          <h3 className="item-title">
-                            {item.name || item.title}
-                          </h3>
-                          <button
-                            className="item-remove"
-                            onClick={() => removeFromBag(item.id)}
-                            title="Remove item"
-                          >
-                            ✕
-                          </button>
-                        </div>
-
-                        <p className="item-category">{item.category}</p>
-
-                        <div className="item-actions">
-                          <div className="quantity-control">
-                            <button
-                              onClick={() => updateQuantity(item.id, -1)}
-                              disabled={item.quantity === 1}
-                            >
-                              −
-                            </button>
-                            <span className="quantity">{item.quantity}</span>
-                            <button
-                              onClick={() => updateQuantity(item.id, 1)}
-                              disabled={item.quantity === 10}
-                            >
-                              +
-                            </button>
-                          </div>
-
-                          <div className="item-price">
-                            <span className="current-price">
-                              ₹{(item.price * item.quantity).toFixed(2)}
-                            </span>
-                            {item.quantity > 1 && (
-                              <span className="unit-price">
-                                ₹{item.price.toFixed(2)} each
-                              </span>
-                            )}
-                          </div>
-                        </div>
+                      {/* Total & Remove */}
+                      <div className="text-right">
+                        <span className="font-serif text-base font-bold text-[#3B2926] block">
+                          ₹{(item.price * item.quantity).toFixed(2)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removeFromBag(item.id)}
+                          className="text-[10px] uppercase tracking-wider text-rose-600 hover:text-rose-800 font-semibold transition"
+                        >
+                          Remove
+                        </button>
                       </div>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div className="bag-summary-section">
-              <div className="price-summary">
-                <h3>Price Summary</h3>
+            {/* ── Right Column: Order Summary ───────────────────────── */}
+            <div className="lg:col-span-4 sticky top-28">
+              <div className="bg-white border border-[#EDE3D8] rounded-3xl p-6 sm:p-7 shadow-xs">
+                <span className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#D9A6A0]">
+                  Vanity Totals
+                </span>
+                <h3 className="font-serif text-2xl font-semibold text-[#3B2926] mb-5">
+                  Order Summary
+                </h3>
 
-                <div className="summary-row">
-                  <span>Subtotal ({bagItems.length} items)</span>
-                  <span>₹{subtotal.toFixed(2)}</span>
-                </div>
+                <div className="space-y-3.5 text-xs text-[#242120]/75 pb-5 border-b border-[#EDE3D8]">
+                  <div className="flex justify-between items-center">
+                    <span>Subtotal ({bagItems.length} items)</span>
+                    <strong className="text-[#3B2926]">₹{subtotal.toFixed(2)}</strong>
+                  </div>
 
-                {appliedCoupon && (
-                  <div className="summary-row discount">
+                  {appliedCoupon && (
+                    <div className="flex justify-between items-center text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-100">
+                      <span className="flex items-center gap-1.5">
+                        Privilege ({appliedCoupon.code})
+                        <button
+                          type="button"
+                          onClick={removeCoupon}
+                          className="text-xs text-rose-600 hover:text-rose-800 font-bold p-0.5"
+                          aria-label="Remove Privilege"
+                        >
+                          <FiX />
+                        </button>
+                      </span>
+                      <strong>-₹{discount.toFixed(2)}</strong>
+                    </div>
+                  )}
+
+                  <div className="flex justify-between items-center">
                     <span>
-                      Discount ({appliedCoupon.code})
-                      <button className="remove-coupon" onClick={removeCoupon}>
-                        ✕
-                      </button>
+                      Delivery Ritual
+                      {deliveryFee === 0 && (
+                        <span className="ml-2 text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
+                          Complimentary
+                        </span>
+                      )}
                     </span>
-                    <span className="discount-amount">
-                      -₹{discount.toFixed(2)}
-                    </span>
+                    <strong className="text-[#3B2926]">
+                      {deliveryFee === 0 ? "FREE" : `₹${deliveryFee.toFixed(2)}`}
+                    </strong>
                   </div>
-                )}
+                </div>
 
-                <div className="summary-row">
-                  <span>
-                    Delivery Fee
-                    {deliveryFee === 0 && (
-                      <span className="free-badge">FREE</span>
-                    )}
+                {/* Final Total */}
+                <div className="flex justify-between items-baseline my-5">
+                  <span className="font-serif text-lg font-semibold text-[#3B2926]">
+                    Estimated Total
                   </span>
-                  <span>
-                    {deliveryFee === 0 ? "FREE" : `₹${deliveryFee.toFixed(2)}`}
+                  <span className="font-serif text-2xl font-bold text-[#3B2926]">
+                    ₹{total.toFixed(2)}
                   </span>
                 </div>
 
-                <div className="summary-divider"></div>
-
-                <div className="summary-row total">
-                  <span>Total Amount</span>
-                  <span>₹{total.toFixed(2)}</span>
-                </div>
-
-                {discount > 0 && (
-                  <div className="savings-badge">
-                    You saved ₹{discount.toFixed(2)}! 🎉
-                  </div>
-                )}
-
+                {/* Checkout CTA */}
                 <button
-                  className="checkout-btn"
+                  type="button"
+                  disabled={bagItems.length === 0}
                   onClick={() => {
                     if (!isAuthenticated) {
                       navigate("/login");
@@ -302,117 +372,96 @@ function CartPage() {
                     }
                     navigate("/checkout");
                   }}
-                  disabled={bagItems.length === 0}
+                  className="w-full h-12 rounded-full bg-[#3B2926] text-[#FAF7F2] text-xs font-bold uppercase tracking-[0.2em] shadow-md hover:bg-[#242120] hover:shadow-lg transition-all active:scale-[0.99] flex items-center justify-center gap-2 mb-4"
                 >
-                  Proceed to Checkout
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                  >
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                    <polyline points="12 5 19 12 12 19"></polyline>
+                  <span>Proceed to Checkout</span>
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                   </svg>
                 </button>
 
-                <div className="coupon-section">
+                {/* Privilege / Coupon Drawer */}
+                <div className="pt-4 border-t border-[#EDE3D8]">
                   {!showCouponInput ? (
                     <button
-                      className="apply-coupon-btn"
+                      type="button"
                       onClick={() => setShowCouponInput(true)}
+                      className="w-full py-2.5 px-3 rounded-xl border border-dashed border-[#EDE3D8] text-xs font-bold uppercase tracking-wider text-[#3B2926] hover:bg-[#FAF7F2] hover:border-[#3B2926]/40 transition flex items-center justify-center gap-2"
                     >
-                      <svg
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                      >
-                        <rect
-                          x="1"
-                          y="4"
-                          width="22"
-                          height="16"
-                          rx="2"
-                          ry="2"
-                        ></rect>
-                        <line x1="1" y1="10" x2="23" y2="10"></line>
-                      </svg>
-                      Apply Coupon
+                      <span className="flex items-center gap-1.5"><FiTag className="text-xs" /> Apply Privilege Code</span>
                     </button>
                   ) : (
-                    <div className="coupon-input-container">
-                      <input
-                        type="text"
-                        placeholder="Enter coupon code"
-                        value={couponCode}
-                        onChange={(e) =>
-                          setCouponCode(e.target.value.toUpperCase())
-                        }
-                        onKeyPress={(e) => e.key === "Enter" && applyCoupon()}
-                      />
-                      <button onClick={applyCoupon}>Apply</button>
-                      <button
-                        className="cancel-coupon"
-                        onClick={() => {
-                          setShowCouponInput(false);
-                          setCouponCode("");
-                        }}
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  )}
-
-                  <div className="available-coupons">
-                    <p className="coupons-title">Available Coupons:</p>
-                    {availableCoupons.map((coupon) => (
-                      <div key={coupon.code} className="coupon-card">
-                        <div className="coupon-code">{coupon.code}</div>
-                        <div className="coupon-desc">{coupon.description}</div>
+                    <div className="space-y-2">
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          placeholder="e.g. FIRST25"
+                          value={couponCode}
+                          onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                          onKeyDown={(e) => e.key === "Enter" && applyCoupon()}
+                          className="h-10 flex-1 rounded-xl border border-[#EDE3D8] bg-[#FAF7F2] px-3 text-xs uppercase font-bold tracking-wider outline-none focus:border-[#3B2926] focus:bg-white"
+                        />
                         <button
-                          className="apply-this-coupon"
-                          onClick={() => {
-                            setAppliedCoupon(coupon);
-                            setShowCouponInput(false);
-                            setCouponCode("");
-                            toast.success(`Coupon ${coupon.code} applied!`);
-                          }}
+                          type="button"
+                          onClick={applyCoupon}
+                          className="px-4 h-10 rounded-xl bg-[#3B2926] text-[#FAF7F2] text-xs font-bold uppercase tracking-wider hover:bg-[#242120]"
                         >
                           Apply
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowCouponInput(false);
+                            setCouponCode("");
+                          }}
+                          className="px-2.5 h-10 rounded-xl border border-[#EDE3D8] text-xs hover:bg-[#FAF7F2] flex items-center justify-center"
+                          aria-label="Cancel"
+                        >
+                          <FiX className="text-xs" />
+                        </button>
                       </div>
-                    ))}
-                  </div>
+
+                      {/* Available Codes */}
+                      <div className="space-y-1.5 pt-2">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#242120]/60 block">
+                          Available Privileges:
+                        </span>
+                        {AVAILABLE_COUPONS.map((c) => (
+                          <div
+                            key={c.code}
+                            className="flex items-center justify-between p-2 rounded-lg bg-[#FAF7F2] border border-[#EDE3D8] text-[11px]"
+                          >
+                            <div>
+                              <strong className="text-[#3B2926] font-mono">{c.code}</strong>
+                              <p className="text-[10px] text-[#242120]/70">{c.description}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAppliedCoupon(c);
+                                setShowCouponInput(false);
+                                toast.success(`Privilege ${c.code} applied!`);
+                              }}
+                              className="px-2.5 py-1 rounded bg-[#3B2926] text-[#FAF7F2] text-[10px] font-bold uppercase hover:bg-[#242120]"
+                            >
+                              Apply
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                <div className="trust-badges">
-                  <div className="trust-item">
-                    <svg
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                    >
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                    </svg>
-                    <span>Secure Payment</span>
+                {/* Trust Badges */}
+                <div className="mt-6 pt-5 border-t border-[#EDE3D8] space-y-2 text-[11px] text-[#242120]/70">
+                  <div className="flex items-center gap-2">
+                    <FiGift className="text-emerald-700 text-xs shrink-0" />
+                    <span>Complimentary signature gift wrapping included</span>
                   </div>
-                  <div className="trust-item">
-                    <svg
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                    >
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <polyline points="12 6 12 12 16 14"></polyline>
-                    </svg>
-                    <span>Easy Returns</span>
+                  <div className="flex items-center gap-2">
+                    <FiShield className="text-emerald-700 text-xs shrink-0" />
+                    <span>256-Bit SSL Encrypted checkout</span>
                   </div>
                 </div>
               </div>
@@ -423,5 +472,3 @@ function CartPage() {
     </div>
   );
 }
-
-export default CartPage;

@@ -1,14 +1,73 @@
 const nodemailer = require("nodemailer");
 
+const smtpPort = Number(process.env.EMAIL_PORT) || 587;
 const transporter = nodemailer.createTransport({
   host: process.env.EMAIL_HOST,
-  port: Number(process.env.EMAIL_PORT) || 465,
-  secure: process.env.EMAIL_SECURE === "true",
+  port: smtpPort,
+  secure:
+    process.env.EMAIL_SECURE === undefined
+      ? smtpPort === 465
+      : process.env.EMAIL_SECURE === "true",
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
   },
 });
+
+const assertEmailConfiguration = () => {
+  const requiredSettings = ["EMAIL_HOST", "EMAIL_USER", "EMAIL_PASS"];
+  const missingSettings = requiredSettings.filter(
+    (setting) => !process.env[setting]?.trim(),
+  );
+  if (missingSettings.length > 0) {
+    throw new Error(
+      `Email delivery is not configured. Missing: ${missingSettings.join(", ")}`,
+    );
+  }
+};
+
+const verifyEmailTransport = async () => {
+  assertEmailConfiguration();
+  await transporter.verify();
+};
+
+const escapeHtml = (value) =>
+  String(value || "").replace(/[&<>"']/g, (character) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+    return entities[character];
+  });
+
+const sendOtpEmail = async ({ email, customerName, otp, purpose }) => {
+  if (!email) throw new Error("Customer email is missing");
+  assertEmailConfiguration();
+
+  const isPhoneVerification = purpose === "phone_verification";
+  const action = isPhoneVerification ? "verify your phone number" : "reset your password";
+  const safeName = escapeHtml(customerName || "there");
+
+  try {
+    await transporter.sendMail({
+      from: `"Lumina Beauté" <${process.env.EMAIL_USER}>`,
+      replyTo: process.env.EMAIL_REPLY_TO || process.env.EMAIL_USER,
+      to: email,
+      subject: "Your Lumina account verification code",
+      text: `Hi ${customerName || "there"}, your verification code is ${otp}. It expires in 5 minutes. Use it to ${action}. If you did not request this, you can ignore this email.`,
+      html: `<p>Hi ${safeName},</p><p>Your one-time verification code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:8px">${otp}</p><p>This code expires in 5 minutes. Use it to ${action}. If you did not request this, you can ignore this email.</p>`,
+    });
+  } catch (error) {
+    if (process.env.NODE_ENV !== "production") {
+      console.warn(`[DEV OTP] SMTP failed (${error.message}). Generated test OTP for ${email}: ${otp}`);
+      return;
+    }
+    throw error;
+  }
+};
 
 const sendOrderConfirmationEmail = async ({
   email,
@@ -19,139 +78,175 @@ const sendOrderConfirmationEmail = async ({
   discount,
   deliveryFee,
   total,
+  shippingAddress,
+  paymentMethod = "cod",
 }) => {
   if (!email) {
     throw new Error("Customer email is missing");
   }
+  assertEmailConfiguration();
 
-  const itemsHtml = items
+  const safeOrderNumber = String(orderNumber || "")
+    .replace(/[\r\n]/g, "")
+    .slice(0, 80);
+  const safeCustomerName = escapeHtml(customerName || "there");
+  const orderItems = items || [];
+  const formatCurrency = (value) =>
+    new Intl.NumberFormat("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(Number(value) || 0);
+
+  const addressText = shippingAddress
+    ? `${shippingAddress.fullName}\n${shippingAddress.street}, ${shippingAddress.city}, ${shippingAddress.state} - ${shippingAddress.postalCode}\nPhone: ${shippingAddress.phone}`
+    : "Address details on file";
+
+  const addressHtml = shippingAddress
+    ? `
+      <div style="margin-top:20px;padding:14px 16px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;font-size:13px;line-height:1.6;color:#374151;">
+        <strong style="display:block;margin-bottom:4px;color:#111827;text-transform:uppercase;font-size:11px;letter-spacing:0.5px;">Delivery Address</strong>
+        <div><strong>${escapeHtml(shippingAddress.fullName)}</strong></div>
+        <div>${escapeHtml(shippingAddress.street)}</div>
+        <div>${escapeHtml(shippingAddress.city)}, ${escapeHtml(shippingAddress.state)} - ${escapeHtml(shippingAddress.postalCode)}</div>
+        <div>Phone: ${escapeHtml(shippingAddress.phone)}</div>
+      </div>
+    `
+    : "";
+
+  const itemsHtml = orderItems
     .map(
       (item) => `
         <tr>
-          <td style="padding:10px;border-bottom:1px solid #ddd;">
-            ${item.name}
+          <td style="padding:12px 10px;border-bottom:1px solid #f1e8eb;color:#33252a;">
+            ${escapeHtml(item.name)}
           </td>
-
-          <td style="padding:10px;border-bottom:1px solid #ddd;">
-            ${item.quantity}
+          <td style="padding:12px 10px;border-bottom:1px solid #f1e8eb;text-align:center;color:#5f5156;">
+            ${Number(item.quantity) || 0}
           </td>
-
-          <td style="padding:10px;border-bottom:1px solid #ddd;">
-            ₹${item.itemTotal}
+          <td style="padding:12px 10px;border-bottom:1px solid #f1e8eb;text-align:right;color:#33252a;">
+            ₹${formatCurrency(item.itemTotal)}
           </td>
         </tr>
       `
     )
     .join("");
 
+  const itemsText = orderItems
+    .map(
+      (item) =>
+        `- ${item.name} | Qty: ${Number(item.quantity) || 0} | ₹${formatCurrency(item.itemTotal)}`,
+    )
+    .join("\n");
+
+  const paymentLabel = paymentMethod === "cod" ? "Cash on Delivery (COD)" : paymentMethod.toUpperCase();
+
   const info = await transporter.sendMail({
     from: `"Cosmetics Store" <${process.env.EMAIL_USER}>`,
+    replyTo: process.env.EMAIL_REPLY_TO || process.env.EMAIL_USER,
     to: email,
-
-    subject: `Order Placed Successfully - ${orderNumber}`,
-
+    subject: `Order confirmation - ${safeOrderNumber}`,
+    text: [
+      `Hi ${customerName || "there"},`,
+      "",
+      "Thank you for your order. We have received it successfully.",
+      `Order ID: ${safeOrderNumber}`,
+      "Status: Pending",
+      `Payment Method: ${paymentLabel}`,
+      "",
+      "Shipping Address:",
+      addressText,
+      "",
+      "Order items:",
+      itemsText,
+      "",
+      `Subtotal: ₹${formatCurrency(subtotal)}`,
+      `Discount: -₹${formatCurrency(discount)}`,
+      `Delivery: ${Number(deliveryFee) === 0 ? "FREE" : `₹${formatCurrency(deliveryFee)}`}`,
+      `Total: ₹${formatCurrency(total)}`,
+      "",
+      "Thank you for shopping with Cosmetics Store.",
+      "If you did not place this order, please contact our support team.",
+    ].join("\n"),
     html: `
-      <div
-        style="
-          font-family: Arial, sans-serif;
-          max-width: 600px;
-          margin: auto;
-          padding: 20px;
-        "
-      >
-
-        <h2>🎉 Order Placed Successfully</h2>
-
-        <p>Hi ${customerName},</p>
-
-        <p>
-          Your order has been placed successfully.
-        </p>
-
-        <h3>
-          Order ID: ${orderNumber}
-        </h3>
-
-        <p>
-          <strong>Status:</strong> Pending
-        </p>
-
-        <table
-          style="
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-          "
-        >
-
-          <thead>
+      <!doctype html>
+      <html lang="en">
+        <body style="margin:0;padding:24px;background:#f7f5f6;font-family:Arial,Helvetica,sans-serif;color:#33252a;">
+          <div style="display:none;max-height:0;overflow:hidden;opacity:0;">
+            Your order ${escapeHtml(safeOrderNumber)} has been received.
+          </div>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #eee5e8;border-radius:16px;">
             <tr>
-
-              <th style="text-align:left;padding:10px;">
-                Product
-              </th>
-
-              <th style="text-align:left;padding:10px;">
-                Qty
-              </th>
-
-              <th style="text-align:left;padding:10px;">
-                Price
-              </th>
-
+              <td style="padding:28px 32px;background:#fff5f7;border-radius:16px 16px 0 0;">
+                <p style="margin:0 0 8px;color:#be123c;font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;">Cosmetics Store</p>
+                <h1 style="margin:0;font-size:25px;line-height:1.3;color:#33252a;">Your order is confirmed</h1>
+              </td>
             </tr>
-          </thead>
+            <tr>
+              <td style="padding:28px 32px;">
+                <p style="margin:0 0 12px;font-size:16px;">Hi ${safeCustomerName},</p>
+                <p style="margin:0 0 22px;color:#66585d;line-height:1.6;">Thank you for shopping with us. We have received your order and will keep you updated as it moves forward.</p>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:22px;background:#fff8fa;border:1px solid #f3dfe5;border-radius:10px;">
+                  <tr>
+                    <td style="padding:14px 16px;color:#66585d;font-size:13px;">ORDER ID</td>
+                    <td style="padding:14px 16px;text-align:right;color:#33252a;font-size:13px;font-weight:bold;">${escapeHtml(safeOrderNumber)}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:0 16px 14px;color:#66585d;font-size:13px;">PAYMENT</td>
+                    <td style="padding:0 16px 14px;text-align:right;color:#33252a;font-size:13px;font-weight:bold;">${escapeHtml(paymentLabel)}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:0 16px 14px;color:#66585d;font-size:13px;">STATUS</td>
+                    <td style="padding:0 16px 14px;text-align:right;color:#9a5b00;font-size:13px;font-weight:bold;">Pending</td>
+                  </tr>
+                </table>
 
-          <tbody>
-            ${itemsHtml}
-          </tbody>
+                ${addressHtml}
 
-        </table>
-
-        <hr />
-
-        <p>
-          Subtotal: ₹${subtotal}
-        </p>
-
-        <p>
-          Discount: -₹${discount}
-        </p>
-
-        <p>
-          Delivery:
-          ${
-            deliveryFee === 0
-              ? "FREE"
-              : `₹${deliveryFee}`
-          }
-        </p>
-
-        <h2>
-          Total: ₹${total}
-        </h2>
-
-        <p>
-          Thank you for shopping with us ❤️
-        </p>
-
-      </div>
+                <h2 style="margin:20px 0 10px;font-size:16px;">Order summary</h2>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px;">
+                  <thead>
+                    <tr style="background:#f8f6f7;">
+                      <th style="padding:10px;text-align:left;color:#66585d;">Product</th>
+                      <th style="padding:10px;text-align:center;color:#66585d;">Qty</th>
+                      <th style="padding:10px;text-align:right;color:#66585d;">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>${itemsHtml}</tbody>
+                </table>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:18px;font-size:14px;">
+                  <tr><td style="padding:6px 0;color:#66585d;">Subtotal</td><td style="padding:6px 0;text-align:right;">₹${formatCurrency(subtotal)}</td></tr>
+                  <tr><td style="padding:6px 0;color:#66585d;">Discount</td><td style="padding:6px 0;text-align:right;">-₹${formatCurrency(discount)}</td></tr>
+                  <tr><td style="padding:6px 0;color:#66585d;">Delivery</td><td style="padding:6px 0;text-align:right;">${Number(deliveryFee) === 0 ? "FREE" : `₹${formatCurrency(deliveryFee)}`}</td></tr>
+                  <tr><td style="padding:14px 0 0;border-top:1px solid #eee5e8;font-size:17px;font-weight:bold;">Total</td><td style="padding:14px 0 0;border-top:1px solid #eee5e8;text-align:right;font-size:17px;font-weight:bold;">₹${formatCurrency(total)}</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:20px 32px;background:#faf8f9;border-radius:0 0 16px 16px;color:#776a6f;font-size:12px;line-height:1.6;">
+                Thank you for choosing Cosmetics Store.<br />
+                If you did not place this order, please contact our support team.
+              </td>
+            </tr>
+          </table>
+        </body>
+      </html>
     `,
   });
 
-  // Debug information
-  // console.log("========== EMAIL RESULT ==========");
+  const normalizedEmail = email.toLowerCase();
+  if (
+    !info.accepted?.some(
+      (acceptedAddress) => acceptedAddress.toLowerCase() === normalizedEmail,
+    )
+  ) {
+    throw new Error("SMTP did not accept the order confirmation recipient");
+  }
 
-  // console.log("FROM:", process.env.EMAIL_USER);
-  // console.log("TO:", email);
-  // console.log("MESSAGE ID:", info.messageId);
-  // console.log("RESPONSE:", info.response);
-  // console.log("ACCEPTED:", info.accepted);
-  // console.log("REJECTED:", info.rejected);
-
-  // console.log("==================================");
+  return info;
 };
 
 module.exports = {
+  sendOtpEmail,
   sendOrderConfirmationEmail,
+  verifyEmailTransport,
 };

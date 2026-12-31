@@ -1,948 +1,494 @@
-// import "./Navbar.css";
-// import { useState, useEffect, useRef } from "react";
-// import { useNavigate, Link } from "react-router-dom";
-// import MenDropdown from "./dropdowns/MenDropdown";
-// import WomenDropdown from "./dropdowns/WomenDropdown";
-// import KidsDropdown from "./dropdowns/KidsDropdown";
-// import HomeDropdown from "./dropdowns/HomeDropdown";
-// import BeautyDropdown from "./dropdowns/BeautyDropdown";
-// import GenZDropdown from "./dropdowns/GenZDropdown";
-// import ProfileDropdown from "./dropdowns/ProfileDropdown";
-// import ThemeToggle from "../../common/ThemeToggle/ThemeToggle";
-// import myntraLogo from "../../../assets/logos/myntra-logo.jpg";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { useNavigate, Link, useLocation } from "react-router-dom";
+import { useAuth } from "../../../context/useAuth.js";
+import { getCart } from "../../../services/cartService.js";
+import { getProducts } from "../../../services/productService.js";
+import LuxuryMegaMenu from "./dropdowns/LuxuryMegaMenu.jsx";
+import ProfileDropdown from "./dropdowns/ProfileDropdown.jsx";
+import AnnouncementBar from "../../../pages/Home/components/AnnouncementBar/AnnouncementBar.jsx";
 
-// function Navbar() {
-//   const [search, setsearch] = useState("");
-//   const [showSuggestions, setShowSuggestions] = useState(false);
-//   const [products, setProducts] = useState([]);
-//   const [filteredProducts, setFilteredProducts] = useState([]);
-//   const [loading, setLoading] = useState(false);
-//   const [cartCount, setCartCount] = useState(false);
-//   const searchRef = useRef(null);
-//   const navigate = useNavigate();
-
-//   // Sync cart count from localStorage
-//   useEffect(() => {
-//     const syncCart = () => {
-//       try {
-//         const cart = JSON.parse(localStorage.getItem("cart")) || [];
-//         const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
-//         setCartCount(count);
-//       } catch {
-//         setCartCount(0);
-//       }
-//     };
-
-//     syncCart();
-//     window.addEventListener("storage", syncCart);
-//     // Also poll on focus so count updates after navigation
-//     window.addEventListener("focus", syncCart);
-//     return () => {
-//       window.removeEventListener("storage", syncCart);
-//       window.removeEventListener("focus", syncCart);
-//     };
-//   }, []);
-
-//   useEffect(() => {
-//     const fetchProducts = async () => {
-//       try {
-//         const response = await fetch("https://fakestoreapi.com/products");
-//         const data = await response.json();
-//         setProducts(data);
-//       } catch (error) {
-//         console.error("Error fetching products:", error);
-//       }
-//     };
-
-//     fetchProducts();
-//   }, []);
-
-//   useEffect(() => {
-//     if (search.trim()) {
-//       setLoading(true);
-
-//       const timer = setTimeout(() => {
-//         const filtered = products.filter(
-//           (product) =>
-//             product.title.toLowerCase().includes(search.toLowerCase()) ||
-//             product.category.toLowerCase().includes(search.toLowerCase()),
-//         );
-//         setFilteredProducts(filtered.slice(0, 6));
-//         setShowSuggestions(true);
-//         setLoading(false);
-//       }, 300);
-
-//       return () => clearTimeout(timer);
-//     } else {
-//       setFilteredProducts([]);
-//       setShowSuggestions(false);
-//       setLoading(false);
-//     }
-//   }, [search, products]);
-
-//   useEffect(() => {
-//     const handleClickOutside = (event) => {
-//       if (searchRef.current && !searchRef.current.contains(event.target)) {
-//         setShowSuggestions(false);
-//       }
-//     };
-
-//     document.addEventListener("mousedown", handleClickOutside);
-//     return () => document.removeEventListener("mousedown", handleClickOutside);
-//   }, []);
-
-//   // Handle search submit
-//   const handleSearch = (searchTerm) => {
-//     if (searchTerm.trim()) {
-//       navigate(`/products?search=${encodeURIComponent(searchTerm)}`);
-//       setShowSuggestions(false);
-//       setsearch("");
-//     }
-//   };
-
-//   const handleKeyPress = (e) => {
-//     if (e.key === "Enter") {
-//       handleSearch(search);
-//     }
-//   };
-
-//   const handleProductClick = (productTitle) => {
-//     navigate(`/products?search=${encodeURIComponent(productTitle)}`);
-//     setShowSuggestions(false);
-//     setsearch("");
-//   };
-
-//   const handleViewAll = () => {
-//     handleSearch(search);
-//   };
-
-//   return (
-//     <nav className="navbar">
-//       <div className="nav-container">
-//         <div className="logo">
-//           <a href="/" className="logo-link">
-//             <img src={myntraLogo} alt="Logo" className="logo-img" />
-//           </a>
-//         </div>
-
-//         <ul className="nav-links">
-//           <li className="nav-item-with-dropdown">
-//             <MenDropdown />
-//           </li>
-//           <li className="nav-item-with-dropdown">
-//             <a href="#women" className="nav-link">
-//               WOMEN
-//             </a>
-//             <WomenDropdown />
-//           </li>
-//           <li className="nav-item-with-dropdown">
-//             <a href="#kids" className="nav-link">
-//               KIDS
-//             </a>
-//             <KidsDropdown />
-//           </li>
-//           <li className="nav-item-with-dropdown">
-//             <a href="#home" className="nav-link">
-//               HOME
-//             </a>
-//             <HomeDropdown />
-//           </li>
-//           <li className="nav-item-with-dropdown">
-//             <a href="#beauty" className="nav-link">
-//               BEAUTY
-//             </a>
-//             <BeautyDropdown />
-//           </li>
-//           <li className="nav-item-with-dropdown">
-//             <a href="#genz" className="nav-link">
-//               GENZ
-//             </a>
-//             <GenZDropdown />
-//           </li>
-//           <li className="nav-item-with-dropdown">
-//             <a href="#studio" className="studio-link">
-//               STUDIO
-//               <span className="new-badge">NEW</span>
-//             </a>
-//           </li>
-//         </ul>
-
-//         <div className="search-container" ref={searchRef}>
-//           <svg
-//             className="search-icon"
-//             width="20"
-//             height="20"
-//             viewBox="0 0 24 24"
-//             fill="none"
-//             stroke="currentColor"
-//             onClick={() => handleSearch(search)}
-//           >
-//             <circle cx="11" cy="11" r="8"></circle>
-//             <path d="m21 21-4.35-4.35"></path>
-//           </svg>
-//           <input
-//             type="search"
-//             placeholder="Search for products, brands and more"
-//             className="search-input"
-//             value={search}
-//             onChange={(e) => setsearch(e.target.value)}
-//             onFocus={() => setShowSuggestions(true)}
-//             onKeyPress={handleKeyPress}
-//           />
-
-//           {showSuggestions && (
-//             <div className="search-suggestions">
-//               <div className="suggestions-header">
-//                 <span>
-//                   {loading
-//                     ? "Searching..."
-//                     : `Found ${filteredProducts.length} products`}
-//                 </span>
-//                 {filteredProducts.length > 0 && (
-//                   <button className="view-all-btn" onClick={handleViewAll}>
-//                     View All
-//                   </button>
-//                 )}
-//               </div>
-
-//               {loading ? (
-//                 <div className="search-loading">
-//                   <div className="spinner"></div>
-//                   <p>Searching products...</p>
-//                 </div>
-//               ) : (
-//                 <div className="search-product-list">
-//                   {filteredProducts.length > 0 ? (
-//                     filteredProducts.map((product) => (
-//                       <div
-//                         key={product.id}
-//                         className="search-product-item"
-//                         onClick={() => handleProductClick(product.title)}
-//                       >
-//                         <div className="search-product-image">
-//                           <img src={product.image} alt={product.title} />
-//                         </div>
-//                         <div className="search-product-info">
-//                           <h4 className="search-product-title">
-//                             {product.title}
-//                           </h4>
-//                           <p className="search-product-category">
-//                             {product.category}
-//                           </p>
-//                           <div className="search-product-price">
-//                             <span className="price-value">
-//                               ${product.price}
-//                             </span>
-//                             {product.rating && (
-//                               <span className="product-rating-badge">
-//                                 ⭐ {product.rating.rate}
-//                               </span>
-//                             )}
-//                           </div>
-//                         </div>
-//                       </div>
-//                     ))
-//                   ) : (
-//                     <div className="no-products-found">
-//                       <svg
-//                         width="42"
-//                         height="42"
-//                         viewBox="0 0 24 24"
-//                         fill="none"
-//                         stroke="currentColor"
-//                         strokeWidth="2"
-//                       >
-//                         <circle cx="11" cy="11" r="8"></circle>
-//                         <path d="m21 21-4.35-4.35"></path>
-//                         <line x1="11" y1="8" x2="11" y2="14"></line>
-//                         <line x1="11" y1="16" x2="11.01" y2="16"></line>
-//                       </svg>
-//                       <h3>No products found</h3>
-//                       <p>Try searching with different keywords</p>
-//                     </div>
-//                   )}
-//                 </div>
-//               )}
-//             </div>
-//           )}
-//         </div>
-
-//         <div className="nav-actions">
-//           <ThemeToggle />
-
-//   {/* <div className="profile-action">
-//   <div className="action-link profile-trigger">
-//     <svg
-//       width="20"
-//       height="20"
-//       viewBox="0 0 24 24"
-//       fill="none"
-//       stroke="currentColor"
-//       strokeWidth="1.8"
-//     >
-//       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-//       <circle cx="12" cy="7" r="4"></circle>
-//     </svg>
-
-//     <span>Profile</span>
-//   </div>
-
-//   <ProfileDropdown />
-// </div> */}
-
-// <div
-//   className="profile-action"
-//   onMouseEnter={() => setShowProfile(true)}
-//   onMouseLeave={() => setShowProfile(false)}
-// >
-//   <button
-//     type="button"
-//     className="action-link profile-trigger"
-//     onClick={() => setShowProfile((prev) => !prev)}
-//   >
-//     <svg
-//       width="20"
-//       height="20"
-//       viewBox="0 0 24 24"
-//       fill="none"
-//       stroke="currentColor"
-//       strokeWidth="1.8"
-//     >
-//       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-
-//       <circle
-//         cx="12"
-//         cy="7"
-//         r="4"
-//       ></circle>
-//     </svg>
-
-//     <span>Profile</span>
-//   </button>
-
-//   {/* {showProfile && <ProfileDropdown />} */}
-// </div>
-
-//           <Link to="/wishlist" className="action-link">
-//             <svg
-//               width="20"
-//               height="20"
-//               viewBox="0 0 24 24"
-//               fill="none"
-//               stroke="currentColor"
-//               strokeWidth="1.8"
-//             >
-//               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-//             </svg>
-//             <span>Wishlist</span>
-//           </Link>
-
-//           <Link to="/bag" className="action-link" style={{ position: "relative" }}>
-//             <svg
-//               width="20"
-//               height="20"
-//               viewBox="0 0 24 24"
-//               fill="none"
-//               stroke="currentColor"
-//               strokeWidth="1.8"
-//             >
-//               <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-//               <line x1="3" y1="6" x2="21" y2="6"></line>
-//               <path d="M16 10a4 4 0 0 1-8 0"></path>
-//             </svg>
-//             {cartCount > 0 && (
-//               <span
-//                 style={{
-//                   position: "absolute",
-//                   top: "-6px",
-//                   right: "-6px",
-//                   background: "#ff3f6c",
-//                   color: "#fff",
-//                   borderRadius: "50%",
-//                   fontSize: "10px",
-//                   fontWeight: "700",
-//                   width: "18px",
-//                   height: "18px",
-//                   display: "flex",
-//                   alignItems: "center",
-//                   justifyContent: "center",
-//                   lineHeight: "1",
-//                 }}
-//               >
-//                 {cartCount > 99 ? "99+" : cartCount}
-//               </span>
-//             )}
-//             <span>Bag</span>
-//           </Link>
-//         </div>
-//       </div>
-//     </nav>
-//   );
-// }
-
-// export default Navbar;
-//   ai code he age 
-
-
-
-import "./Navbar.css";
-
-import { useState, useEffect, useRef } from "react";
-import { useNavigate, Link } from "react-router-dom";
-
-import MenDropdown from "./dropdowns/MenDropdown";
-import WomenDropdown from "./dropdowns/WomenDropdown";
-import KidsDropdown from "./dropdowns/KidsDropdown";
-import HomeDropdown from "./dropdowns/HomeDropdown";
-import BeautyDropdown from "./dropdowns/BeautyDropdown";
-import GenZDropdown from "./dropdowns/GenZDropdown";
-import ProfileDropdown from "./dropdowns/ProfileDropdown";
-
-import ThemeToggle from "../../common/ThemeToggle/ThemeToggle";
-import myntraLogo from "../../../assets/logos/myntra-logo.jpg";
-
-function Navbar() {
+export default function Navbar() {
   const [search, setSearch] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
-
-  // Profile dropdown state
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showCategoriesMenu, setShowCategoriesMenu] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
-
   const [products, setProducts] = useState([]);
-  const [filteredProducts, setFilteredProducts] = useState([]);
-  const [loading, setLoading] = useState(false);
-
-  const [cartCount, setCartCount] = useState(false);
+  const [cartCount, setCartCount] = useState(0);
+  const [wishlistCount, setWishlistCount] = useState(0);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   const searchRef = useRef(null);
   const profileRef = useRef(null);
-
+  const megaMenuRef = useRef(null);
   const navigate = useNavigate();
+  const location = useLocation();
+  const { user, isAuthenticated, logout } = useAuth();
 
-  // =====================================================
-  // CART COUNT
-  // =====================================================
-
+  // Scroll detection for sticky shadow
   useEffect(() => {
-    const syncCart = () => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Filter products for live search suggestions
+  const filteredProducts = useMemo(() => {
+    const trimmed = search.trim();
+    if (!trimmed) return [];
+    const val = trimmed.toLowerCase();
+    return products
+      .filter((p) => {
+        const title = (p.name || p.title || "").toLowerCase();
+        const cat = (p.category || "").toLowerCase();
+        const br = (p.brand || "").toLowerCase();
+        return title.includes(val) || cat.includes(val) || br.includes(val);
+      })
+      .slice(0, 6);
+  }, [products, search]);
+
+  // Sync Cart Counter
+  useEffect(() => {
+    let active = true;
+    const syncCart = async () => {
       try {
-        const cart = JSON.parse(localStorage.getItem("cart")) || [];
-
-        const count = cart.reduce(
-          (sum, item) => sum + (item.quantity || 1),
-          0,
-        );
-
-        setCartCount(count);
+        const cart = await getCart();
+        const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+        if (active) setCartCount(count);
       } catch {
-        setCartCount(0);
+        if (active) setCartCount(0);
       }
     };
 
     syncCart();
-
     window.addEventListener("storage", syncCart);
     window.addEventListener("focus", syncCart);
+    window.addEventListener("cart-updated", syncCart);
 
     return () => {
+      active = false;
       window.removeEventListener("storage", syncCart);
       window.removeEventListener("focus", syncCart);
+      window.removeEventListener("cart-updated", syncCart);
     };
-  }, []);
+  }, [isAuthenticated]);
 
-  // =====================================================
-  // FETCH PRODUCTS FOR SEARCH
-  // =====================================================
-
+  // Sync Wishlist Counter
   useEffect(() => {
-    const fetchProducts = async () => {
+    const syncWishlist = () => {
       try {
-        const response = await fetch(
-          "https://fakestoreapi.com/products",
-        );
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch products");
-        }
-
-        const data = await response.json();
-
-        setProducts(data);
-      } catch (error) {
-        console.error("Error fetching products:", error);
-        setProducts([]);
+        const list = JSON.parse(localStorage.getItem("wishlist")) || [];
+        setWishlistCount(list.length);
+      } catch {
+        setWishlistCount(0);
       }
     };
 
-    fetchProducts();
-  }, []);
-
-  // =====================================================
-  // SEARCH FILTER
-  // =====================================================
-
-  useEffect(() => {
-    if (search.trim()) {
-      setLoading(true);
-
-      const timer = setTimeout(() => {
-        const searchValue = search.toLowerCase();
-
-        const filtered = products.filter((product) => {
-          const title = product.title?.toLowerCase() || "";
-          const category = product.category?.toLowerCase() || "";
-
-          return (
-            title.includes(searchValue) ||
-            category.includes(searchValue)
-          );
-        });
-
-        setFilteredProducts(filtered.slice(0, 6));
-
-        setShowSuggestions(true);
-        setLoading(false);
-      }, 300);
-
-      return () => clearTimeout(timer);
-    }
-
-    setFilteredProducts([]);
-    setShowSuggestions(false);
-    setLoading(false);
-  }, [search, products]);
-
-  // =====================================================
-  // CLICK OUTSIDE
-  // =====================================================
-
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      // Search dropdown close
-      if (
-        searchRef.current &&
-        !searchRef.current.contains(event.target)
-      ) {
-        setShowSuggestions(false);
-      }
-
-      // Profile dropdown close
-      if (
-        profileRef.current &&
-        !profileRef.current.contains(event.target)
-      ) {
-        setShowProfile(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
+    syncWishlist();
+    window.addEventListener("storage", syncWishlist);
+    window.addEventListener("wishlist-updated", syncWishlist);
 
     return () => {
-      document.removeEventListener(
-        "mousedown",
-        handleClickOutside,
-      );
+      window.removeEventListener("storage", syncWishlist);
+      window.removeEventListener("wishlist-updated", syncWishlist);
     };
   }, []);
 
-  // =====================================================
-  // SEARCH
-  // =====================================================
+  // Fetch product catalog for search
+  useEffect(() => {
+    let active = true;
+    getProducts({ limit: 50 })
+      .then((res) => {
+        const list = res?.data || res?.products || [];
+        if (active && Array.isArray(list)) setProducts(list);
+      })
+      .catch(() => {
+        if (active) setProducts([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const handleSearch = (searchTerm) => {
-    if (!searchTerm.trim()) return;
+  // Click outside to dismiss menus
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (searchRef.current && !searchRef.current.contains(e.target)) {
+        setShowSuggestions(false);
+      }
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setShowProfile(false);
+      }
+      if (megaMenuRef.current && !megaMenuRef.current.contains(e.target)) {
+        setShowCategoriesMenu(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
-    navigate(
-      `/products?search=${encodeURIComponent(searchTerm)}`,
-    );
-
-    setShowSuggestions(false);
-    setSearch("");
-  };
-
-  const handleKeyPress = (event) => {
-    if (event.key === "Enter") {
-      handleSearch(search);
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const query = search.trim();
+    if (query) {
+      navigate(`/products?search=${encodeURIComponent(query)}`);
+      setShowSuggestions(false);
     }
   };
 
-  const handleProductClick = (productTitle) => {
-    navigate(
-      `/products?search=${encodeURIComponent(productTitle)}`,
-    );
-
+  const handleSuggestionClick = (p) => {
+    navigate(`/products/${p._id || p.id}`);
     setShowSuggestions(false);
     setSearch("");
   };
 
-  const handleViewAll = () => {
-    handleSearch(search);
-  };
-
-  // =====================================================
-  // RENDER
-  // =====================================================
-
   return (
-    <nav className="navbar">
-      <div className="nav-container">
+    <header className="sticky top-0 z-40 w-full font-sans transition-all duration-300">
+      {/* Top Announcement Bar */}
+      <AnnouncementBar />
 
-        {/* =================================================
-            LOGO
-        ================================================= */}
-
-        <div className="logo">
-          <Link to="/" className="logo-link">
-            <img
-              src={myntraLogo}
-              alt="Logo"
-              className="logo-img"
-            />
-          </Link>
-        </div>
-
-        {/* =================================================
-            NAVIGATION
-        ================================================= */}
-
-        <ul className="nav-links">
-
-          <li className="nav-item-with-dropdown">
-            <MenDropdown />
-          </li>
-
-          <li className="nav-item-with-dropdown">
-            <a href="#women" className="nav-link">
-              WOMEN
-            </a>
-            <WomenDropdown />
-          </li>
-
-          <li className="nav-item-with-dropdown">
-            <a href="#kids" className="nav-link">
-              KIDS
-            </a>
-            <KidsDropdown />
-          </li>
-
-          <li className="nav-item-with-dropdown">
-            <a href="#home" className="nav-link">
-              HOME
-            </a>
-            <HomeDropdown />
-          </li>
-
-          <li className="nav-item-with-dropdown">
-            <a href="#beauty" className="nav-link">
-              BEAUTY
-            </a>
-            <BeautyDropdown />
-          </li>
-
-          <li className="nav-item-with-dropdown">
-            <a href="#genz" className="nav-link">
-              GENZ
-            </a>
-            <GenZDropdown />
-          </li>
-
-          <li className="nav-item-with-dropdown">
-            <a href="#studio" className="studio-link">
-              STUDIO
-              <span className="new-badge">NEW</span>
-            </a>
-          </li>
-
-        </ul>
-
-        {/* =================================================
-            SEARCH
-        ================================================= */}
-
-        <div
-          className="search-container"
-          ref={searchRef}
-        >
-          <svg
-            className="search-icon"
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            onClick={() => handleSearch(search)}
-          >
-            <circle
-              cx="11"
-              cy="11"
-              r="8"
-            />
-
-            <path d="m21 21-4.35-4.35" />
-          </svg>
-
-          <input
-            type="search"
-            placeholder="Search for products, brands and more"
-            className="search-input"
-            value={search}
-            onChange={(event) =>
-              setSearch(event.target.value)
-            }
-            onFocus={() => {
-              if (search.trim()) {
-                setShowSuggestions(true);
-              }
-            }}
-            onKeyDown={handleKeyPress}
-          />
-
-          {/* SEARCH SUGGESTIONS */}
-
-          {showSuggestions && (
-            <div className="search-suggestions">
-
-              <div className="suggestions-header">
-                <span>
-                  {loading
-                    ? "Searching..."
-                    : `Found ${filteredProducts.length} products`}
-                </span>
-
-                {filteredProducts.length > 0 && (
-                  <button
-                    type="button"
-                    className="view-all-btn"
-                    onClick={handleViewAll}
-                  >
-                    View All
-                  </button>
-                )}
-              </div>
-
-              {loading ? (
-                <div className="search-loading">
-                  <div className="search-spinner"></div>
-
-                  <p>Searching products...</p>
-                </div>
-              ) : (
-                <div className="search-product-list">
-
-                  {filteredProducts.length > 0 ? (
-                    filteredProducts.map((product) => (
-                      <div
-                        key={product.id}
-                        className="search-product-item"
-                        onClick={() =>
-                          handleProductClick(product.title)
-                        }
-                      >
-                        <div className="search-product-image">
-                          <img
-                            src={product.image}
-                            alt={product.title}
-                          />
-                        </div>
-
-                        <div className="search-product-info">
-
-                          <h4 className="search-product-title">
-                            {product.title}
-                          </h4>
-
-                          <p className="search-product-category">
-                            {product.category}
-                          </p>
-
-                          <div className="search-product-price">
-
-                            <span className="price-value">
-                              ${product.price}
-                            </span>
-
-                            {product.rating && (
-                              <span className="product-rating-badge">
-                                ⭐ {product.rating.rate}
-                              </span>
-                            )}
-
-                          </div>
-
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="no-products-found">
-
-                      <svg
-                        width="42"
-                        height="42"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <circle
-                          cx="11"
-                          cy="11"
-                          r="8"
-                        />
-
-                        <path d="m21 21-4.35-4.35" />
-
-                        <line
-                          x1="11"
-                          y1="8"
-                          x2="11"
-                          y2="14"
-                        />
-
-                        <line
-                          x1="11"
-                          y1="16"
-                          x2="11.01"
-                          y2="16"
-                        />
-                      </svg>
-
-                      <h3>No products found</h3>
-
-                      <p>
-                        Try searching with different keywords
-                      </p>
-
-                    </div>
-                  )}
-
-                </div>
-              )}
-
-            </div>
-          )}
-        </div>
-
-        {/* =================================================
-            NAV ACTIONS
-        ================================================= */}
-
-        <div className="nav-actions">
-
-          {/* THEME */}
-
-          <ThemeToggle />
-
-          {/* =================================================
-              PROFILE
-          ================================================= */}
-
-          <div
-            className="profile-action"
-            ref={profileRef}
-            onMouseEnter={() => setShowProfile(true)}
-            onMouseLeave={() => setShowProfile(false)}
-          >
-
+      {/* Main Luxury Navigation Bar */}
+      <nav
+        className={`w-full border-b transition-all duration-300 ${
+          isScrolled
+            ? "border-[#EDE3D8] bg-white/95 shadow-md backdrop-blur-md"
+            : "border-[#EDE3D8] bg-[#FAF7F2]"
+        }`}
+      >
+        <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-12">
+          {/* Left: Mobile Toggle & Brand Logo */}
+          <div className="flex items-center gap-4">
             <button
-              type="button"
-              className="action-link profile-trigger"
-              onClick={() =>
-                setShowProfile((previous) => !previous)
-              }
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open Navigation Menu"
+              className="lg:hidden p-1.5 text-[#3B2926] hover:text-[#D9A6A0] transition bg-transparent border-none cursor-pointer"
             >
-
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-              >
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-
-                <circle
-                  cx="12"
-                  cy="7"
-                  r="4"
-                />
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
-
-              <span>Profile</span>
-
             </button>
 
-            {/* IMPORTANT:
-                DO NOT COMMENT THIS */}
-            {showProfile && <ProfileDropdown />}
-
+            {/* Brand Logo */}
+            <Link to="/" className="flex flex-col items-start leading-none group">
+              <span className="font-serif text-2xl font-bold tracking-[0.24em] text-[#3B2926] transition-colors group-hover:text-[#D9A6A0] sm:text-3xl">
+                LUMINA
+              </span>
+              <span className="text-[9px] font-bold uppercase tracking-[0.34em] text-[#D9A6A0]">
+                Beauté
+              </span>
+            </Link>
           </div>
 
-          {/* =================================================
-              WISHLIST
-          ================================================= */}
-
-          <Link
-            to="/wishlist"
-            className="action-link"
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
+          {/* Center: Desktop Navigation Links */}
+          <div className="hidden lg:flex items-center gap-8">
+            <Link
+              to="/"
+              className={`text-xs font-bold uppercase tracking-[0.16em] transition-colors ${
+                location.pathname === "/"
+                  ? "text-[#D9A6A0] underline underline-offset-8 decoration-2"
+                  : "text-[#3B2926] hover:text-[#D9A6A0]"
+              }`}
             >
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-            </svg>
+              Home
+            </Link>
 
-            <span>Wishlist</span>
-          </Link>
-
-          {/* =================================================
-              BAG
-          ================================================= */}
-
-          <Link
-            to="/bag"
-            className="action-link bag-action"
-          >
-
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
+            <Link
+              to="/products"
+              className={`text-xs font-bold uppercase tracking-[0.16em] transition-colors ${
+                location.pathname === "/products" && !location.search
+                  ? "text-[#D9A6A0] underline underline-offset-8 decoration-2"
+                  : "text-[#3B2926] hover:text-[#D9A6A0]"
+              }`}
             >
-              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+              Shop
+            </Link>
 
-              <line
-                x1="3"
-                y1="6"
-                x2="21"
-                y2="6"
-              />
+            {/* Categories Dropdown Mega Menu Trigger */}
+            <div
+              ref={megaMenuRef}
+              className="relative"
+              onMouseEnter={() => setShowCategoriesMenu(true)}
+              onMouseLeave={() => setShowCategoriesMenu(false)}
+            >
+              <button
+                type="button"
+                onClick={() => setShowCategoriesMenu((prev) => !prev)}
+                className="flex items-center gap-1 text-xs font-bold uppercase tracking-[0.16em] text-[#3B2926] hover:text-[#D9A6A0] transition-colors py-2 bg-transparent border-none cursor-pointer"
+              >
+                <span>Categories</span>
+                <svg
+                  className={`h-3 w-3 transition-transform duration-200 ${
+                    showCategoriesMenu ? "rotate-180" : ""
+                  }`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
 
-              <path d="M16 10a4 4 0 0 1-8 0" />
-            </svg>
+              {showCategoriesMenu && (
+                <LuxuryMegaMenu onClose={() => setShowCategoriesMenu(false)} />
+              )}
+            </div>
 
-            {cartCount > 0 && (
-              <span className="cart-count">
-                {cartCount > 99 ? "99+" : cartCount}
-              </span>
-            )}
+            <Link
+              to="/products?sort=rating"
+              className="text-xs font-bold uppercase tracking-[0.16em] text-[#3B2926] hover:text-[#D9A6A0] transition-colors"
+            >
+              Best Sellers
+            </Link>
 
-            <span>Bag</span>
+            <Link
+              to="/products?sort=newest"
+              className="text-xs font-bold uppercase tracking-[0.16em] text-[#3B2926] hover:text-[#D9A6A0] transition-colors"
+            >
+              New Arrivals
+            </Link>
 
-          </Link>
+            <a
+              href="#brand-story"
+              className="text-xs font-bold uppercase tracking-[0.16em] text-[#3B2926] hover:text-[#D9A6A0] transition-colors"
+            >
+              About Us
+            </a>
+          </div>
 
+          {/* Right: Search & Actions */}
+          <div className="flex items-center gap-3 sm:gap-5">
+            {/* Live Search Bar */}
+            <div ref={searchRef} className="relative hidden md:block">
+              <form onSubmit={handleSearchSubmit} className="relative flex items-center">
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setShowSuggestions(true);
+                  }}
+                  onFocus={() => setShowSuggestions(true)}
+                  placeholder="Search lipstick, blush, serums..."
+                  className="h-10 w-48 rounded-full border border-[#3B2926]/15 bg-white pl-9 pr-4 text-xs text-[#242120] placeholder-[#242120]/45 outline-none transition-all duration-300 focus:w-64 focus:border-[#3B2926] focus:ring-1 focus:ring-[#3B2926]/20 xl:w-56 xl:focus:w-72"
+                />
+                <svg
+                  className="absolute left-3 h-4 w-4 text-[#242120]/50"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
+                </svg>
+              </form>
+
+              {/* Suggestions Dropdown */}
+              {showSuggestions && filteredProducts.length > 0 && (
+                <div className="absolute left-0 top-full mt-2 w-72 rounded-2xl border border-[#EDE3D8] bg-white p-3 shadow-xl z-50">
+                  <span className="block px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#D9A6A0]">
+                    Suggested Products
+                  </span>
+                  <div className="mt-1 divide-y divide-[#EDE3D8]">
+                    {filteredProducts.map((p) => (
+                      <button
+                        key={p._id || p.id}
+                        type="button"
+                        onClick={() => handleSuggestionClick(p)}
+                        className="flex w-full items-center gap-3 p-2 text-left bg-transparent hover:bg-[#FAF7F2] rounded-xl transition border-none cursor-pointer"
+                      >
+                        <img
+                          src={p.image}
+                          alt={p.name}
+                          className="h-9 w-9 rounded-md object-contain bg-[#FAF7F2]"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-semibold text-[#3B2926]">{p.name}</p>
+                          <span className="text-[11px] text-[#242120]/60">₹{p.price}</span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Profile Dropdown */}
+            <div ref={profileRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setShowProfile((prev) => !prev)}
+                aria-label="User Account"
+                className="flex items-center text-[#3B2926] hover:text-[#D9A6A0] transition p-1 bg-transparent border-none cursor-pointer"
+              >
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </button>
+
+              {showProfile && (
+                <div className="absolute right-0 top-full mt-2 z-50">
+                  <ProfileDropdown />
+                </div>
+              )}
+            </div>
+
+            {/* Wishlist Link & Counter */}
+            <Link
+              to="/wishlist"
+              aria-label="View Wishlist"
+              className="relative p-1 text-[#3B2926] hover:text-[#D9A6A0] transition"
+            >
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"
+                />
+              </svg>
+              {wishlistCount > 0 && (
+                <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#D9A6A0] text-[9px] font-black text-[#3B2926]">
+                  {wishlistCount}
+                </span>
+              )}
+            </Link>
+
+            {/* Shopping Bag & Counter */}
+            <Link
+              to="/cart"
+              aria-label="View Shopping Bag"
+              className="relative p-1 text-[#3B2926] hover:text-[#D9A6A0] transition"
+            >
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+              </svg>
+              {cartCount > 0 && (
+                <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#3B2926] text-[9px] font-black text-[#FAF7F2]">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
+            </Link>
+          </div>
         </div>
-      </div>
-    </nav>
+      </nav>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+
+          <div className="relative ml-auto flex h-full w-full max-w-xs flex-col bg-[#FAF7F2] p-6 shadow-2xl overflow-y-auto">
+            {/* Drawer Header */}
+            <div className="flex items-center justify-between border-b border-[#EDE3D8] pb-4">
+              <span className="font-serif text-xl font-bold tracking-[0.2em] text-[#3B2926]">
+                LUMINA
+              </span>
+              <button
+                onClick={() => setMobileMenuOpen(false)}
+                className="p-1 text-[#3B2926] hover:text-[#D9A6A0] bg-transparent border-none cursor-pointer"
+              >
+                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Mobile Links */}
+            <div className="mt-6 flex flex-col space-y-4">
+              <Link
+                to="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-sm font-bold uppercase tracking-wider text-[#3B2926]"
+              >
+                Home
+              </Link>
+              <Link
+                to="/products"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-sm font-bold uppercase tracking-wider text-[#3B2926]"
+              >
+                Shop All
+              </Link>
+              <Link
+                to="/products?category=Makeup"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-sm font-bold uppercase tracking-wider text-[#3B2926]"
+              >
+                Makeup & Blush
+              </Link>
+              <Link
+                to="/products?category=Serum"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-sm font-bold uppercase tracking-wider text-[#3B2926]"
+              >
+                Clinical Skincare
+              </Link>
+              <Link
+                to="/products?category=Perfume"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-sm font-bold uppercase tracking-wider text-[#3B2926]"
+              >
+                Haute Fragrances
+              </Link>
+              <Link
+                to="/products?sort=rating"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-sm font-bold uppercase tracking-wider text-[#3B2926]"
+              >
+                Best Sellers
+              </Link>
+              <Link
+                to="/products?sort=newest"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-sm font-bold uppercase tracking-wider text-[#3B2926]"
+              >
+                New Arrivals
+              </Link>
+              <a
+                href="#brand-story"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-sm font-bold uppercase tracking-wider text-[#3B2926]"
+              >
+                Our Story
+              </a>
+            </div>
+
+            {/* Drawer Bottom Actions */}
+            <div className="mt-auto border-t border-[#EDE3D8] pt-6 flex flex-col space-y-3">
+              <Link
+                to="/cart"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between rounded-xl bg-white p-3 text-xs font-bold uppercase tracking-wider text-[#3B2926] border border-[#EDE3D8]"
+              >
+                <span>Shopping Bag</span>
+                <span className="rounded-full bg-[#3B2926] px-2 py-0.5 text-white">
+                  {cartCount}
+                </span>
+              </Link>
+
+              <Link
+                to="/wishlist"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between rounded-xl bg-white p-3 text-xs font-bold uppercase tracking-wider text-[#3B2926] border border-[#EDE3D8]"
+              >
+                <span>Wishlist</span>
+                <span className="rounded-full bg-[#D9A6A0] px-2 py-0.5 text-[#3B2926]">
+                  {wishlistCount}
+                </span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
   );
 }
-
-export default Navbar;

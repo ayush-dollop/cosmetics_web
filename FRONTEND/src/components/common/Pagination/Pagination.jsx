@@ -1,4 +1,3 @@
-import "./Pagination.css";
 function Pagination({
   currentPage,
   totalPages,
@@ -42,14 +41,14 @@ function Pagination({
   const endItem = Math.min(currentPage * itemsPerPage, totalItems);
 
   return (
-    <div className="pagination-container">
-      <div className="pagination-info">
+    <div className="mt-10 flex flex-col items-center gap-5 border-t border-[var(--border-color)] py-[30px] max-[768px]:py-5">
+      <div className="font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] text-[var(--text-secondary)] max-[768px]:text-[13px]">
         Showing {startItem}-{endItem} of {totalItems} items
       </div>
 
-      <div className="pagination">
+      <div className="flex items-center gap-[10px] max-[768px]:flex-wrap max-[768px]:justify-center">
         <button
-          className="pagination-btn"
+          className="flex cursor-pointer items-center gap-2 rounded border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-semibold text-[var(--text-primary)] transition-all duration-300 enabled:hover:border-[var(--primary-color)] enabled:hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-50 max-[768px]:px-3 max-[768px]:py-2 max-[768px]:text-[13px]"
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
         >
@@ -66,19 +65,19 @@ function Pagination({
           Previous
         </button>
 
-        <div className="pagination-numbers">
+        <div className="flex items-center gap-[5px] max-[480px]:gap-[3px]">
           {visiblePages.map((page, index) =>
             page === "..." ? (
               <span
                 key={`ellipsis-${index}`}
-                className="pagination-ellipsis"
+                className="px-2 text-[14px] text-[var(--text-secondary)]"
               >
                 ...
               </span>
             ) : (
               <button
                 key={page}
-                className={`pagination-number ${currentPage === page ? "active" : ""} [min-width:40px] [height:40px] [padding:0_12px] [background-color:var(--bg-card)] [border:1px_solid_var(--border-color)] [border-radius:4px] [color:var(--text-primary)] [font-size:14px] [font-weight:600] [cursor:pointer] [transition:all_0.3s_ease] [font-family:Gilroy,_-apple-system,_BlinkMacSystemFont,_Segoe_UI,_sans-serif] hover:[background-color:var(--bg-hover)] hover:[border-color:var(--primary-color)] [min-width:36px] [height:36px] [font-size:13px] [min-width:32px] [height:32px] [padding:0_8px] [font-size:12px] [background-color:var(--primary-color)] [color:var(--text-inverse)]`}
+                className={`min-w-10 h-10 cursor-pointer rounded border border-[var(--border-color)] bg-[var(--bg-card)] px-3 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-semibold text-[var(--text-primary)] transition-all duration-300 hover:border-[var(--primary-color)] hover:bg-[var(--bg-hover)] max-[768px]:h-9 max-[768px]:min-w-9 max-[768px]:text-[13px] max-[480px]:h-8 max-[480px]:min-w-8 max-[480px]:px-2 max-[480px]:text-xs ${currentPage === page ? "border-[var(--primary-color)] bg-[var(--primary-color)] text-[var(--text-inverse)]" : ""}`}
                 onClick={() => onPageChange(page)}
               >
                 {page}
@@ -88,7 +87,7 @@ function Pagination({
         </div>
 
         <button
-          className="pagination-btn"
+          className="flex cursor-pointer items-center gap-2 rounded border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-semibold text-[var(--text-primary)] transition-all duration-300 enabled:hover:border-[var(--primary-color)] enabled:hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-50 max-[768px]:px-3 max-[768px]:py-2 max-[768px]:text-[13px]"
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
         >

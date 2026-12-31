@@ -3,9 +3,7 @@ const productService = require("../services/product.service");
 const createProduct = async (req, res) => {
   const productData = {
     ...req.body,
-    image: req.file
-      ? `/uploads/${req.file.filename}`
-      : undefined,
+    image: req.file ? `/uploads/${req.file.filename}` : undefined,
   };
 
   const product = await productService.createProduct(productData);
@@ -34,7 +32,7 @@ const getProductById = async (req, res) => {
   res.status(200).json({
     success: true,
     message: "Product fetched successfully",
-    data: product,
+    data: { product },
   });
 };
 
@@ -49,7 +47,7 @@ const updateProduct = async (req, res) => {
 
   const product = await productService.updateProduct(
     req.params.id,
-    productData
+    productData,
   );
 
   res.status(200).json({
