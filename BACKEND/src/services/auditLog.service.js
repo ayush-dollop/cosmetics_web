@@ -12,7 +12,7 @@ const recordAuditLog = async ({
   details = {},
 }) => {
   try {
-    const performedBy = req?.user?._id;
+    const performedBy = req?.user?.id || req?.user?._id;
     const performerRole = req?.user?.role || "system";
     const ipAddress = req?.ip || req?.socket?.remoteAddress || "127.0.0.1";
 

@@ -21,7 +21,7 @@ const getLowStockAlerts = async (req, res) => {
 const adjustStock = async (req, res) => {
   const record = await inventoryService.adjustStock({
     ...req.body,
-    userId: req.user._id,
+    userId: req.user.id || req.user._id,
   });
 
   res.status(200).json({

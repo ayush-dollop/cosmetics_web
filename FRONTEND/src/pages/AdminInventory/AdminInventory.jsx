@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import {
   FiPackage,
   FiAlertTriangle,
-  FiPlus,
   FiRefreshCw,
   FiCheckCircle,
   FiSearch,
@@ -12,7 +11,7 @@ import { get, post } from "../../services/api";
 export default function AdminInventory() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [, setError] = useState("");
   const [search, setSearch] = useState("");
   const [toastMessage, setToastMessage] = useState("");
 

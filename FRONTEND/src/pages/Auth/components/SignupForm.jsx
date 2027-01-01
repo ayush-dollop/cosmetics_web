@@ -157,10 +157,10 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
         <span className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#D9A6A0]">
           Bespoke Beauty Membership
         </span>
-        <h2 className="mt-1 font-serif text-3xl font-semibold tracking-tight text-[#3B2926]">
+        <h2 className="mt-1 font-serif text-3xl font-semibold tracking-tight text-[#3B2926] dark:text-[#FAF7F2]">
           Create Account
         </h2>
-        <p className="mt-1 text-xs text-[#242120]/70">
+        <p className="mt-1 text-xs text-[#242120]/70 dark:text-[#D6CCC2]">
           Join our inner circle for complimentary samples & early access.
         </p>
       </div>
@@ -169,7 +169,7 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
       {errors.form && (
         <div
           role="alert"
-          className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800"
+          className="mb-4 rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs font-medium text-rose-800 dark:text-rose-200"
         >
           {errors.form}
         </div>
@@ -181,7 +181,7 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
         <div>
           <label
             htmlFor="signup-name"
-            className="block text-[11px] font-bold uppercase tracking-wider text-[#3B2926]"
+            className="block text-[11px] font-bold uppercase tracking-wider text-[#3B2926] dark:text-[#FAF7F2]"
           >
             Full Name
           </label>
@@ -196,15 +196,15 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
               onChange={handleChange}
               placeholder="e.g. Charlotte Tilbury"
               disabled={loading || !isActive}
-              className={`h-10 w-full rounded-xl border bg-white px-3.5 text-xs text-[#242120] placeholder-[#242120]/40 outline-none transition focus:ring-2 disabled:opacity-50 ${
+              className={`h-10 w-full rounded-xl border bg-white dark:bg-[#120E0D] px-3.5 text-xs text-[#242120] dark:text-[#FAF7F2] placeholder-[#242120]/40 dark:placeholder-[#9E9188] outline-none transition focus:ring-2 disabled:opacity-50 ${
                 errors.name
                   ? "border-rose-400 focus:border-rose-500 focus:ring-rose-100"
-                  : "border-[#EDE3D8] focus:border-[#3B2926] focus:ring-[#3B2926]/10"
+                  : "border-[#EDE3D8] dark:border-[#362B27] focus:border-[#3B2926] dark:focus:border-[#D9A6A0] focus:ring-[#3B2926]/10"
               }`}
             />
           </div>
           {errors.name && (
-            <p className="mt-0.5 text-[10px] text-rose-600 font-medium">{errors.name}</p>
+            <p className="mt-0.5 text-[10px] text-rose-600 dark:text-rose-400 font-medium">{errors.name}</p>
           )}
         </div>
 
@@ -213,7 +213,7 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
           <div>
             <label
               htmlFor="signup-email"
-              className="block text-[11px] font-bold uppercase tracking-wider text-[#3B2926]"
+              className="block text-[11px] font-bold uppercase tracking-wider text-[#3B2926] dark:text-[#FAF7F2]"
             >
               Email Address
             </label>
@@ -228,24 +228,24 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
                 onChange={handleChange}
                 placeholder="name@domain.com"
                 disabled={loading || !isActive}
-                className={`h-10 w-full rounded-xl border bg-white px-3.5 text-xs text-[#242120] placeholder-[#242120]/40 outline-none transition focus:ring-2 disabled:opacity-50 ${
+                className={`h-10 w-full rounded-xl border bg-white dark:bg-[#120E0D] px-3.5 text-xs text-[#242120] dark:text-[#FAF7F2] placeholder-[#242120]/40 dark:placeholder-[#9E9188] outline-none transition focus:ring-2 disabled:opacity-50 ${
                   errors.email
                     ? "border-rose-400 focus:border-rose-500 focus:ring-rose-100"
-                    : "border-[#EDE3D8] focus:border-[#3B2926] focus:ring-[#3B2926]/10"
+                    : "border-[#EDE3D8] dark:border-[#362B27] focus:border-[#3B2926] dark:focus:border-[#D9A6A0] focus:ring-[#3B2926]/10"
                 }`}
               />
             </div>
             {errors.email && (
-              <p className="mt-0.5 text-[10px] text-rose-600 font-medium">{errors.email}</p>
+              <p className="mt-0.5 text-[10px] text-rose-600 dark:text-rose-400 font-medium">{errors.email}</p>
             )}
           </div>
 
           <div>
             <label
               htmlFor="signup-phone"
-              className="block text-[11px] font-bold uppercase tracking-wider text-[#3B2926]"
+              className="block text-[11px] font-bold uppercase tracking-wider text-[#3B2926] dark:text-[#FAF7F2]"
             >
-              Phone <span className="font-normal text-[#242120]/50 lowercase">(optional)</span>
+              Phone <span className="font-normal text-[#242120]/50 dark:text-[#9E9188] lowercase">(optional)</span>
             </label>
             <div className="mt-1 relative">
               <input
@@ -258,15 +258,15 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
                 onChange={handleChange}
                 placeholder="+91 9876543210"
                 disabled={loading || !isActive}
-                className={`h-10 w-full rounded-xl border bg-white px-3.5 text-xs text-[#242120] placeholder-[#242120]/40 outline-none transition focus:ring-2 disabled:opacity-50 ${
+                className={`h-10 w-full rounded-xl border bg-white dark:bg-[#120E0D] px-3.5 text-xs text-[#242120] dark:text-[#FAF7F2] placeholder-[#242120]/40 dark:placeholder-[#9E9188] outline-none transition focus:ring-2 disabled:opacity-50 ${
                   errors.phone
                     ? "border-rose-400 focus:border-rose-500 focus:ring-rose-100"
-                    : "border-[#EDE3D8] focus:border-[#3B2926] focus:ring-[#3B2926]/10"
+                    : "border-[#EDE3D8] dark:border-[#362B27] focus:border-[#3B2926] dark:focus:border-[#D9A6A0] focus:ring-[#3B2926]/10"
                 }`}
               />
             </div>
             {errors.phone && (
-              <p className="mt-0.5 text-[10px] text-rose-600 font-medium">{errors.phone}</p>
+              <p className="mt-0.5 text-[10px] text-rose-600 dark:text-rose-400 font-medium">{errors.phone}</p>
             )}
           </div>
         </div>
@@ -275,7 +275,7 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
         <div>
           <label
             htmlFor="signup-password"
-            className="block text-[11px] font-bold uppercase tracking-wider text-[#3B2926]"
+            className="block text-[11px] font-bold uppercase tracking-wider text-[#3B2926] dark:text-[#FAF7F2]"
           >
             Password
           </label>
@@ -290,10 +290,10 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
               onChange={handleChange}
               placeholder="At least 8 chars with upper, lower, number"
               disabled={loading || !isActive}
-              className={`h-10 w-full rounded-xl border bg-white pl-3.5 pr-10 text-xs text-[#242120] placeholder-[#242120]/40 outline-none transition focus:ring-2 disabled:opacity-50 ${
+              className={`h-10 w-full rounded-xl border bg-white dark:bg-[#120E0D] pl-3.5 pr-10 text-xs text-[#242120] dark:text-[#FAF7F2] placeholder-[#242120]/40 dark:placeholder-[#9E9188] outline-none transition focus:ring-2 disabled:opacity-50 ${
                 errors.password
                   ? "border-rose-400 focus:border-rose-500 focus:ring-rose-100"
-                  : "border-[#EDE3D8] focus:border-[#3B2926] focus:ring-[#3B2926]/10"
+                  : "border-[#EDE3D8] dark:border-[#362B27] focus:border-[#3B2926] dark:focus:border-[#D9A6A0] focus:ring-[#3B2926]/10"
               }`}
             />
             <button
@@ -301,7 +301,7 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
               tabIndex={isActive ? 0 : -1}
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#242120]/40 hover:text-[#3B2926] transition p-1 bg-transparent border-0 cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#242120]/40 dark:text-[#9E9188] hover:text-[#3B2926] dark:hover:text-[#FAF7F2] transition p-1 bg-transparent border-0 cursor-pointer"
             >
               {showPassword ? (
                 <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -319,7 +319,7 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
           {/* Real-time Strength Meter */}
           {formData.password && (
             <div className="mt-1.5 space-y-1">
-              <div className="flex h-1 gap-1 overflow-hidden rounded-full bg-[#EDE3D8]/50">
+              <div className="flex h-1 gap-1 overflow-hidden rounded-full bg-[#EDE3D8]/50 dark:bg-[#362B27]">
                 <div
                   className={`h-full transition-all duration-300 ${
                     strength.score >= 1 ? strength.color : "bg-transparent"
@@ -341,14 +341,14 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
                   } w-1/4`}
                 />
               </div>
-              <div className="flex justify-between text-[10px] text-[#242120]/60">
+              <div className="flex justify-between text-[10px] text-[#242120]/60 dark:text-[#9E9188]">
                 <span>Strength:</span>
-                <span className="font-bold text-[#3B2926]">{strength.label}</span>
+                <span className="font-bold text-[#3B2926] dark:text-[#D9A6A0]">{strength.label}</span>
               </div>
             </div>
           )}
           {errors.password && (
-            <p className="mt-0.5 text-[10px] text-rose-600 font-medium">{errors.password}</p>
+            <p className="mt-0.5 text-[10px] text-rose-600 dark:text-rose-400 font-medium">{errors.password}</p>
           )}
         </div>
 
@@ -356,7 +356,7 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
         <div>
           <label
             htmlFor="signup-confirm-password"
-            className="block text-[11px] font-bold uppercase tracking-wider text-[#3B2926]"
+            className="block text-[11px] font-bold uppercase tracking-wider text-[#3B2926] dark:text-[#FAF7F2]"
           >
             Confirm Password
           </label>
@@ -371,10 +371,10 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
               onChange={handleChange}
               placeholder="Re-enter password"
               disabled={loading || !isActive}
-              className={`h-10 w-full rounded-xl border bg-white pl-3.5 pr-10 text-xs text-[#242120] placeholder-[#242120]/40 outline-none transition focus:ring-2 disabled:opacity-50 ${
+              className={`h-10 w-full rounded-xl border bg-white dark:bg-[#120E0D] pl-3.5 pr-10 text-xs text-[#242120] dark:text-[#FAF7F2] placeholder-[#242120]/40 dark:placeholder-[#9E9188] outline-none transition focus:ring-2 disabled:opacity-50 ${
                 errors.confirmPassword
                   ? "border-rose-400 focus:border-rose-500 focus:ring-rose-100"
-                  : "border-[#EDE3D8] focus:border-[#3B2926] focus:ring-[#3B2926]/10"
+                  : "border-[#EDE3D8] dark:border-[#362B27] focus:border-[#3B2926] dark:focus:border-[#D9A6A0] focus:ring-[#3B2926]/10"
               }`}
             />
             <button
@@ -382,7 +382,7 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
               tabIndex={isActive ? 0 : -1}
               onClick={() => setShowConfirmPassword((prev) => !prev)}
               aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#242120]/40 hover:text-[#3B2926] transition p-1 bg-transparent border-0 cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#242120]/40 dark:text-[#9E9188] hover:text-[#3B2926] dark:hover:text-[#FAF7F2] transition p-1 bg-transparent border-0 cursor-pointer"
             >
               {showConfirmPassword ? (
                 <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -397,13 +397,13 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
             </button>
           </div>
           {errors.confirmPassword && (
-            <p className="mt-0.5 text-[10px] text-rose-600 font-medium">{errors.confirmPassword}</p>
+            <p className="mt-0.5 text-[10px] text-rose-600 dark:text-rose-400 font-medium">{errors.confirmPassword}</p>
           )}
         </div>
 
         {/* Terms and conditions */}
         <div className="pt-0.5">
-          <label className="flex items-start gap-2.5 cursor-pointer text-[11px] text-[#242120]/75 select-none">
+          <label className="flex items-start gap-2.5 cursor-pointer text-[11px] text-[#242120]/75 dark:text-[#D6CCC2] select-none">
             <input
               type="checkbox"
               name="agreeTerms"
@@ -411,21 +411,21 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
               checked={formData.agreeTerms}
               onChange={handleChange}
               disabled={loading || !isActive}
-              className="mt-0.5 h-3.5 w-3.5 rounded border-[#EDE3D8] text-[#3B2926] focus:ring-[#3B2926]/20"
+              className="mt-0.5 h-3.5 w-3.5 rounded border-[#EDE3D8] dark:border-[#362B27] accent-[#3B2926] dark:accent-[#D9A6A0]"
             />
             <span>
               I agree to the{" "}
-              <Link to="/terms" tabIndex={isActive ? 0 : -1} className="underline text-[#3B2926] font-medium">
+              <Link to="/terms" tabIndex={isActive ? 0 : -1} className="underline text-[#3B2926] dark:text-[#D9A6A0] font-medium">
                 Terms of Vanity
               </Link>{" "}
               &{" "}
-              <Link to="/privacy" tabIndex={isActive ? 0 : -1} className="underline text-[#3B2926] font-medium">
+              <Link to="/privacy" tabIndex={isActive ? 0 : -1} className="underline text-[#3B2926] dark:text-[#D9A6A0] font-medium">
                 Privacy Ritual
               </Link>
             </span>
           </label>
           {errors.agreeTerms && (
-            <p className="mt-0.5 text-[10px] text-rose-600 font-medium">{errors.agreeTerms}</p>
+            <p className="mt-0.5 text-[10px] text-rose-600 dark:text-rose-400 font-medium">{errors.agreeTerms}</p>
           )}
         </div>
 
@@ -434,11 +434,11 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
           type="submit"
           disabled={loading || !isActive}
           tabIndex={isActive ? 0 : -1}
-          className="relative w-full h-11 rounded-full bg-[#3B2926] text-[#FAF7F2] text-xs font-bold uppercase tracking-[0.2em] shadow-md transition-all hover:bg-[#242120] hover:shadow-lg disabled:opacity-50 active:scale-[0.99] flex items-center justify-center gap-2 mt-2"
+          className="relative w-full h-11 rounded-full bg-[#3B2926] dark:bg-[#D9A6A0] text-[#FAF7F2] dark:text-[#120E0D] text-xs font-bold uppercase tracking-[0.2em] shadow-md transition-all hover:opacity-95 hover:shadow-lg disabled:opacity-50 active:scale-[0.99] flex items-center justify-center gap-2 mt-2"
         >
           {loading ? (
             <>
-              <svg className="animate-spin h-4 w-4 text-[#FAF7F2]" fill="none" viewBox="0 0 24 24">
+              <svg className="animate-spin h-4 w-4 text-current" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
               </svg>
@@ -451,12 +451,12 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
 
         {/* Mobile Switch Trigger (Visible when overlay is hidden on mobile) */}
         <div className="block lg:hidden pt-2 text-center">
-          <p className="text-xs text-[#242120]/70">
+          <p className="text-xs text-[#242120]/70 dark:text-[#D6CCC2]">
             Already have an account?{" "}
             <button
               type="button"
               onClick={onSwitchToLogin}
-              className="font-bold text-[#3B2926] underline hover:text-[#D9A6A0] transition bg-transparent border-0 p-0 cursor-pointer"
+              className="font-bold text-[#3B2926] dark:text-[#D9A6A0] underline hover:opacity-80 transition bg-transparent border-0 p-0 cursor-pointer"
             >
               Sign In
             </button>

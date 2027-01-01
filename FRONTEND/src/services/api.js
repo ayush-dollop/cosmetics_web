@@ -5,8 +5,19 @@ const API_BASE_URL =
 
 export const getAssetUrl = (assetPath) => {
   if (!assetPath) return "";
-  if (/^https?:\/\//i.test(assetPath)) return assetPath;
-  return new URL(assetPath, new URL(API_BASE_URL).origin).toString();
+  if (
+    /^https?:\/\//i.test(assetPath) ||
+    /^blob:/i.test(assetPath) ||
+    /^data:/i.test(assetPath)
+  ) {
+    return assetPath;
+  }
+  const baseOrigin =
+    typeof window !== "undefined"
+      ? new URL(API_BASE_URL, window.location.origin).origin
+      : new URL(API_BASE_URL).origin;
+  const normalizedPath = assetPath.startsWith("/") ? assetPath : `/${assetPath}`;
+  return new URL(normalizedPath, baseOrigin).toString();
 };
 
 // Get authentication headers
@@ -87,56 +98,62 @@ export const apiCall = async (endpoint, options = {}) => {
 };
 
 // GET
-export const get = (endpoint) => {
+export const get = (endpoint, options = {}) => {
   return apiCall(endpoint, {
+    ...options,
     method: "GET",
   });
 };
 
 // POST JSON
-
-export const post = (endpoint, data) => {
+export const post = (endpoint, data, options = {}) => {
   return apiCall(endpoint, {
+    ...options,
     method: "POST",
     body: JSON.stringify(data),
   });
 };
 
 // POST FormData
-export const postForm = (endpoint, formData) => {
+export const postForm = (endpoint, formData, options = {}) => {
   return apiCall(endpoint, {
+    ...options,
     method: "POST",
     body: formData,
   });
 };
 
 // PUT JSON
-export const put = (endpoint, data) => {
+export const put = (endpoint, data, options = {}) => {
   return apiCall(endpoint, {
+    ...options,
     method: "PUT",
     body: JSON.stringify(data),
   });
 };
 
 // PUT FormData
-export const putForm = (endpoint, formData) => {
+export const putForm = (endpoint, formData, options = {}) => {
   return apiCall(endpoint, {
+    ...options,
     method: "PUT",
     body: formData,
   });
 };
 
 // PATCH JSON
-export const patch = (endpoint, data = {}) => {
+export const patch = (endpoint, data = {}, options = {}) => {
   return apiCall(endpoint, {
+    ...options,
     method: "PATCH",
     body: JSON.stringify(data),
   });
 };
 
 // DELETE
-export const del = (endpoint) => {
+export const del = (endpoint, options = {}) => {
   return apiCall(endpoint, {
+    ...options,
     method: "DELETE",
   });
 };

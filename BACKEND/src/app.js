@@ -1,3 +1,4 @@
+const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const adminRoutes = require("./routes/admin.routes");
@@ -60,7 +61,7 @@ app.use(express.json());
 app.use(sanitize);
 
 // Serve uploaded images publicly
-app.use("/uploads", express.static("src/uploads"));
+app.use("/uploads", express.static(path.resolve(__dirname, "uploads")));
 
 // General API Rate Limiter
 app.use("/api", apiLimiter);

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 
 import Navbar from "./components/layout/Navbar/Navbar.jsx";
@@ -17,7 +17,7 @@ import LoginPage from "./pages/Auth/LoginPage.jsx";
 import SignupPage from "./pages/Auth/SignupPage.jsx";
 import ForgotPasswordPage from "./pages/Auth/ForgotPasswordPage.jsx";
 import ResetPasswordPage from "./pages/Auth/ResetPasswordPage.jsx";
-import GoogleLoginPage from "./pages/Auth/GoogleLoginPage.jsx";
+import InfoPage from "./pages/Info/InfoPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage/NotFoundPage.jsx";
 
 // Lazy-loaded secondary & account pages
@@ -45,6 +45,17 @@ function App() {
   const location = useLocation();
   const isAdminPath = location.pathname.startsWith("/admin");
 
+  useEffect(() => {
+    if (location.hash) {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [location.pathname, location.hash]);
+
   return (
     <>
       {!isAdminPath && <Navbar />}
@@ -61,6 +72,11 @@ function App() {
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/google" element={<Navigate to="/login" replace />} />
           <Route path="/wishlist" element={<WishlistPage />} />
+          <Route path="/terms" element={<InfoPage topic="terms" />} />
+          <Route path="/privacy" element={<InfoPage topic="privacy" />} />
+          <Route path="/shipping" element={<InfoPage topic="shipping" />} />
+          <Route path="/returns" element={<InfoPage topic="returns" />} />
+          <Route path="/contact" element={<InfoPage topic="contact" />} />
 
           {/* Customer Dashboard */}
           <Route

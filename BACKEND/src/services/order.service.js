@@ -3,34 +3,14 @@ const mongoose = require("mongoose");
 const Order = require("../models/order.model");
 const Product = require("../models/product.model");
 const User = require("../models/user.model");
+const Cart = require("../models/cart.model");
+const Coupon = require("../models/coupon.model");
+const { validateCoupon } = require("./coupon.service");
 const { sendOrderConfirmationEmail } = require("./email.service");
 const AppError = require("../utils/AppError");
 
-const VALID_COUPONS = {
-  SAVE10: {
-    type: "percent",
-    value: 10,
-    minOrder: 50,
-  },
-
-  SAVE20: {
-    type: "percent",
-    value: 20,
-    minOrder: 100,
-  },
-
-  FLAT50: {
-    type: "flat",
-    value: 50,
-    minOrder: 200,
-  },
-
-  FIRST25: {
-    type: "percent",
-    value: 25,
-    minOrder: 0,
-  },
-};
+const FREE_DELIVERY_THRESHOLD = 1499;
+const STANDARD_DELIVERY_FEE = 99;
 
 const VALID_STATUSES = [
   "pending",
@@ -46,51 +26,16 @@ const VALID_STATUSES = [
    COUPON HELPERS
 ========================================================= */
 
-const normalizeCoupon = (couponCode) => {
-  if (!couponCode) {
-    return {
-      couponCode: null,
-      discount: 0,
-    };
+const resolveCouponDiscount = async (subtotal, couponCode, userId) => {
+  if (!couponCode || !String(couponCode).trim()) {
+    return { couponCode: null, discount: 0 };
   }
 
-  const normalized = String(couponCode)
-    .trim()
-    .toUpperCase();
-
-  if (!VALID_COUPONS[normalized]) {
-    throw new AppError("Invalid coupon code", 400);
-  }
-
+  const result = await validateCoupon(couponCode, subtotal, userId);
   return {
-    couponCode: normalized,
-    rule: VALID_COUPONS[normalized],
+    couponCode: result.code,
+    discount: Math.min(subtotal, Number(result.discountAmount || 0)),
   };
-};
-
-const calculateCouponDiscount = (subtotal, couponCode) => {
-  const normalized = normalizeCoupon(couponCode);
-
-  if (!normalized.couponCode) {
-    return 0;
-  }
-
-  const { rule } = normalized;
-
-  if (subtotal < rule.minOrder) {
-    throw new AppError(
-      `Minimum order of ₹${rule.minOrder} required for coupon ${normalized.couponCode}`,
-      400
-    );
-  }
-
-  if (rule.type === "flat") {
-    return Number(rule.value.toFixed(2));
-  }
-
-  return Number(
-    ((subtotal * rule.value) / 100).toFixed(2)
-  );
 };
 
 /* =========================================================
@@ -275,28 +220,26 @@ const createOrder = async (
   ===================================================== */
 
   const deliveryFee =
-    subtotal > 100 ? 0 : 5;
+    subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : STANDARD_DELIVERY_FEE;
 
   /* =====================================================
      DISCOUNT
   ===================================================== */
 
-  const discount =
-    calculateCouponDiscount(
-      subtotal,
-      couponCode
-    );
+  const couponResolution = await resolveCouponDiscount(
+    subtotal,
+    couponCode,
+    userId,
+  );
+  const discount = couponResolution.discount;
 
   /* =====================================================
      TOTAL
   ===================================================== */
 
-  const total = Number(
-    (
-      subtotal -
-      discount +
-      deliveryFee
-    ).toFixed(2)
+  const total = Math.max(
+    0,
+    Number((subtotal - discount + deliveryFee).toFixed(2)),
   );
 
   /* =====================================================
@@ -355,9 +298,6 @@ const createOrder = async (
     ? paymentMethod
     : "cod";
 
-  const normalizedCoupon =
-    normalizeCoupon(couponCode);
-
   const order = await Order.create({
     user: userId,
 
@@ -371,8 +311,7 @@ const createOrder = async (
 
     total,
 
-    couponCode:
-      normalizedCoupon.couponCode,
+    couponCode: couponResolution.couponCode,
 
     shippingAddress: validatedShippingAddress,
 
@@ -382,6 +321,20 @@ const createOrder = async (
 
     status: "pending",
   });
+
+  if (couponResolution.couponCode) {
+    await Coupon.findOneAndUpdate(
+      { code: couponResolution.couponCode, isActive: true },
+      {
+        $inc: { usedCount: 1 },
+        $push: { usedBy: { user: userId, order: order._id } },
+      },
+    ).catch((err) => console.warn("Coupon usage update skipped:", err.message));
+  }
+
+  await Cart.findOneAndUpdate({ user: userId }, { $set: { items: [] } }).catch(
+    (err) => console.warn("Server cart clear skipped:", err.message),
+  );
 
   if (saveAddress) {
     try {

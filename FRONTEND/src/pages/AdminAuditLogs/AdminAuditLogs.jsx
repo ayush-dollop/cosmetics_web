@@ -1,20 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   FiShield,
   FiRefreshCw,
-  FiUser,
-  FiActivity,
-  FiClock,
 } from "react-icons/fi";
 import { get } from "../../services/api";
 
 export default function AdminAuditLogs() {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [, setError] = useState("");
   const [actionFilter, setActionFilter] = useState("");
 
-  const fetchLogs = async () => {
+  const fetchLogs = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
@@ -28,11 +25,11 @@ export default function AdminAuditLogs() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [actionFilter]);
 
   useEffect(() => {
     fetchLogs();
-  }, [actionFilter]);
+  }, [fetchLogs]);
 
   const getActionBadge = (action) => {
     if (action.includes("CREATE")) {

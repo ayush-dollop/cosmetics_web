@@ -1,6 +1,7 @@
 const nodemailer = require("nodemailer");
 
 const smtpPort = Number(process.env.EMAIL_PORT) || 587;
+const cleanEmailPass = (process.env.EMAIL_PASS || "").replace(/\s+/g, "");
 const transporter = nodemailer.createTransport({
   host: process.env.EMAIL_HOST,
   port: smtpPort,
@@ -10,7 +11,7 @@ const transporter = nodemailer.createTransport({
       : process.env.EMAIL_SECURE === "true",
   auth: {
     user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
+    pass: cleanEmailPass,
   },
 });
 
@@ -45,28 +46,58 @@ const escapeHtml = (value) =>
 
 const sendOtpEmail = async ({ email, customerName, otp, purpose }) => {
   if (!email) throw new Error("Customer email is missing");
-  assertEmailConfiguration();
 
   const isPhoneVerification = purpose === "phone_verification";
   const action = isPhoneVerification ? "verify your phone number" : "reset your password";
   const safeName = escapeHtml(customerName || "there");
 
   try {
+    assertEmailConfiguration();
     await transporter.sendMail({
       from: `"Lumina Beauté" <${process.env.EMAIL_USER}>`,
       replyTo: process.env.EMAIL_REPLY_TO || process.env.EMAIL_USER,
       to: email,
-      subject: "Your Lumina account verification code",
+      subject: "Your Lumina Beauté verification code",
       text: `Hi ${customerName || "there"}, your verification code is ${otp}. It expires in 5 minutes. Use it to ${action}. If you did not request this, you can ignore this email.`,
-      html: `<p>Hi ${safeName},</p><p>Your one-time verification code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:8px">${otp}</p><p>This code expires in 5 minutes. Use it to ${action}. If you did not request this, you can ignore this email.</p>`,
+      html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#FAF7F2;border:1px solid #EDE3D8;border-radius:16px;color:#242120;"><p style="margin:0 0 8px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#D9A6A0;font-weight:bold;">Lumina Beauté</p><h2 style="margin:0 0 12px;color:#3B2926;">Verification Code</h2><p>Hi ${safeName},</p><p>Your one-time verification code is:</p><p style="font-size:30px;font-weight:bold;letter-spacing:8px;color:#3B2926;background:#ffffff;padding:12px 18px;border-radius:12px;border:1px solid #EDE3D8;display:inline-block;">${otp}</p><p style="font-size:13px;color:#475569;">This code expires in 5 minutes. Use it to ${action}.</p></div>`,
     });
+    return { delivered: true };
   } catch (error) {
     if (process.env.NODE_ENV !== "production") {
       console.warn(`[DEV OTP] SMTP failed (${error.message}). Generated test OTP for ${email}: ${otp}`);
-      return;
+      return { delivered: false, devOtp: otp };
     }
     throw error;
   }
+};
+
+const sendNewsletterWelcomeEmail = async ({ email }) => {
+  if (!email) return;
+  assertEmailConfiguration();
+  await transporter.sendMail({
+    from: `"Lumina Beauté" <${process.env.EMAIL_USER}>`,
+    replyTo: process.env.EMAIL_REPLY_TO || process.env.EMAIL_USER,
+    to: email,
+    subject: "Welcome to The Lumina Circle — Your 10% Privilege Code",
+    text: "Welcome to The Lumina Circle! Enjoy 10% off your first beauty ritual with code FIRST10 at checkout.",
+    html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:28px;background:#FAF7F2;border:1px solid #EDE3D8;border-radius:18px;color:#242120;"><p style="margin:0 0 8px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#D9A6A0;font-weight:bold;">Lumina Beauté</p><h1 style="margin:0 0 12px;color:#3B2926;">Welcome to The Circle</h1><p style="line-height:1.6;">Thank you for subscribing. Enjoy an exclusive <strong>10% welcome privilege</strong> on your first order:</p><p style="font-size:22px;font-weight:bold;letter-spacing:4px;color:#FAF7F2;background:#3B2926;padding:12px 20px;border-radius:999px;display:inline-block;">FIRST10</p></div>`,
+  });
+};
+
+const sendOrderStatusEmail = async ({ email, customerName, orderNumber, status }) => {
+  if (!email) return;
+  assertEmailConfiguration();
+  const safeName = escapeHtml(customerName || "there");
+  const safeOrder = escapeHtml(String(orderNumber || ""));
+  const safeStatus = escapeHtml(String(status || "").replace("_", " "));
+  await transporter.sendMail({
+    from: `"Lumina Beauté" <${process.env.EMAIL_USER}>`,
+    replyTo: process.env.EMAIL_REPLY_TO || process.env.EMAIL_USER,
+    to: email,
+    subject: `Order Update (${safeOrder}): ${safeStatus}`,
+    text: `Hi ${customerName || "there"}, your order ${orderNumber} status is now: ${status}.`,
+    html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;background:#FAF7F2;border:1px solid #EDE3D8;border-radius:16px;color:#242120;"><p style="margin:0 0 8px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#D9A6A0;font-weight:bold;">Lumina Beauté</p><h2 style="margin:0 0 12px;color:#3B2926;">Order Status Updated</h2><p>Hi ${safeName},</p><p>Your order <strong>${safeOrder}</strong> is now <strong style="text-transform:capitalize;color:#3B2926;">${safeStatus}</strong>.</p></div>`,
+  });
 };
 
 const sendOrderConfirmationEmail = async ({
@@ -248,5 +279,7 @@ const sendOrderConfirmationEmail = async ({
 module.exports = {
   sendOtpEmail,
   sendOrderConfirmationEmail,
+  sendNewsletterWelcomeEmail,
+  sendOrderStatusEmail,
   verifyEmailTransport,
 };

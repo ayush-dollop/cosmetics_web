@@ -1,25 +1,24 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   FiDownload,
   FiTrendingUp,
   FiCalendar,
   FiDollarSign,
   FiShoppingBag,
-  FiRepeat,
 } from "react-icons/fi";
 import { get } from "../../services/api";
+
+const getDefaultStartDate = () =>
+  new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+const getDefaultEndDate = () => new Date().toISOString().slice(0, 10);
 
 export default function AdminReports() {
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [startDate, setStartDate] = useState(
-    new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
-  );
-  const [endDate, setEndDate] = useState(
-    new Date().toISOString().slice(0, 10)
-  );
+  const [startDate, setStartDate] = useState(getDefaultStartDate);
+  const [endDate, setEndDate] = useState(getDefaultEndDate);
 
-  const fetchReport = async () => {
+  const fetchReport = useCallback(async () => {
     try {
       setLoading(true);
       const res = await get(`/reports/sales?startDate=${startDate}&endDate=${endDate}`);
@@ -29,14 +28,15 @@ export default function AdminReports() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [startDate, endDate]);
 
   useEffect(() => {
     fetchReport();
-  }, [startDate, endDate]);
+  }, [fetchReport]);
 
   const handleDownloadCsv = () => {
-    const csvUrl = `/api/v1/reports/sales/export-csv?startDate=${startDate}&endDate=${endDate}`;
+    const base = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
+    const csvUrl = `${base}/reports/sales/export-csv?startDate=${startDate}&endDate=${endDate}`;
     window.open(csvUrl, "_blank");
   };
 

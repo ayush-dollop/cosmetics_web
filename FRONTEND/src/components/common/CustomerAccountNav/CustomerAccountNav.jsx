@@ -13,7 +13,7 @@ export default function CustomerAccountNav() {
   ];
 
   return (
-    <nav className="mb-8 border-b border-[#EDE3D8] pb-4">
+    <nav className="mb-8 border-b border-[#EDE3D8] dark:border-[#362B27] pb-4">
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
         {links.map(({ label, path, Icon }) => {
           const isActive =
@@ -27,8 +27,8 @@ export default function CustomerAccountNav() {
               to={path}
               className={`shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
                 isActive
-                  ? "bg-[#3B2926] text-[#FAF7F2] shadow-sm"
-                  : "bg-white text-[#242120]/70 hover:text-[#3B2926] hover:bg-[#FAF7F2] border border-[#EDE3D8]"
+                  ? "bg-[#3B2926] dark:bg-[#D9A6A0] text-[#FAF7F2] dark:text-[#120E0D] shadow-sm"
+                  : "bg-white dark:bg-[#1E1715] text-[#242120]/70 dark:text-[#D6CCC2] hover:text-[#3B2926] dark:hover:text-[#FAF7F2] hover:bg-[#FAF7F2] dark:hover:bg-[#2B221F] border border-[#EDE3D8] dark:border-[#362B27]"
               }`}
             >
               <Icon className="text-sm shrink-0" />

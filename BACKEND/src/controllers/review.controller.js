@@ -35,8 +35,9 @@ const submitReview = async (req, res) => {
   }
 
   // Upsert: update existing review or create new
+  const userId = req.user.id || req.user._id;
   const review = await Review.findOneAndUpdate(
-    { product: productId, user: req.user._id },
+    { product: productId, user: userId },
     { rating, title, comment: comment.trim() },
     { new: true, upsert: true, runValidators: true }
   );
@@ -62,11 +63,16 @@ const deleteReview = async (req, res) => {
   }
 
   // Only author or admin can delete
-  if (String(review.user) !== String(req.user._id) && req.user.role !== "admin") {
+  const userId = req.user.id || req.user._id;
+  if (String(review.user) !== String(userId) && req.user.role !== "admin") {
     throw new AppError("Not authorized to remove this review", 403);
   }
 
+  const productId = review.product;
   await Review.findByIdAndDelete(req.params.id);
+  if (productId) {
+    await Review.calcAverageRating(productId);
+  }
 
   res.status(200).json({
     success: true,

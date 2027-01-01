@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { get } from "../../services/api.js";
+import {
+  FiPackage,
+  FiHeart,
+  FiShoppingBag,
+  FiLock,
+  FiMapPin,
+  FiZap,
+  FiPhone,
+} from "react-icons/fi";
+import { get, getAssetUrl } from "../../services/api.js";
 import { useAuth } from "../../context/useAuth.js";
 import CustomerAccountNav from "../../components/common/CustomerAccountNav/CustomerAccountNav.jsx";
 
@@ -32,41 +41,45 @@ const CustomerDashboard = () => {
 
   const recentOrders = orders.slice(0, 3);
   const shipping = user?.shippingAddress;
+  const avatarUrl = user?.avatar ? getAssetUrl(user.avatar) : "";
 
   return (
-    <main className="customer-dashboard min-h-[80vh] pt-28 pb-16 px-4 sm:px-6 lg:px-8 bg-[#FAF7F2] text-[#242120]">
-      <div className="max-w-6xl mx-auto">
-        {/* Customer Portal Sub-Navigation Tabs */}
+    <main className="min-h-[80vh] pt-8 pb-20 px-4 sm:px-6 lg:px-8 bg-[#FAF7F2] dark:bg-[#120E0D] text-[#242120] dark:text-[#FAF7F2] transition-colors">
+      <div className="max-w-6xl mx-auto space-y-6">
         <CustomerAccountNav />
 
         {/* Welcome Header */}
-        <header className="customer-dashboard__header [display:flex] [justify-content:space-between] [align-items:center] [gap:20px] [padding:30px] [border:1px_solid_#EDE3D8] [border-radius:24px] [background:#fff] [box-shadow:0_4px_20px_rgba(59,_41,_38,_0.04)] mb-8 [@media(max-width:640px)]:[flex-direction:column] [@media(max-width:640px)]:[align-items:flex-start]">
-          <div className="[display:flex] [align-items:center] [gap:16px]">
-            <div className="[width:56px] [height:56px] [border-radius:50%] [background:#3B2926] [color:#FAF7F2] [display:grid] [place-items:center] [font-size:20px] [font-weight:700] [box-shadow:0_4px_16px_rgba(59,_41,_38,_0.2)]">
-              {user?.name?.charAt(0)?.toUpperCase() || "U"}
+        <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5 p-6 sm:p-8 border border-[#EDE3D8] dark:border-[#362B27] rounded-3xl bg-white dark:bg-[#1E1715] shadow-xs">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="w-14 h-14 rounded-2xl overflow-hidden bg-gradient-to-br from-[#3B2926] to-[#D9A6A0] text-[#FAF7F2] grid place-items-center text-xl font-serif font-bold shadow-md shrink-0">
+              {avatarUrl ? (
+                <img src={avatarUrl} alt={user?.name || "Profile"} className="w-full h-full object-cover" />
+              ) : (
+                user?.name?.charAt(0)?.toUpperCase() || "U"
+              )}
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#D9A6A0] mb-0.5">
                 Verified Customer Sanctuary
               </p>
-              <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#3B2926] m-0">
+              <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#3B2926] dark:text-[#FAF7F2] m-0 truncate">
                 Welcome back, {user?.name || "there"}
               </h1>
-              <p className="m-0 mt-1 text-xs text-[#242120]/60">
+              <p className="m-0 mt-1 text-xs text-[#242120]/65 dark:text-[#D6CCC2] truncate">
                 {user?.email} {user?.phone ? `• ${user.phone}` : ""}
               </p>
             </div>
           </div>
-          <div className="[display:flex] [gap:10px] [flex-wrap:wrap]">
+          <div className="flex gap-2.5 flex-wrap w-full sm:w-auto">
             <Link
               to="/products"
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#3B2926] text-[#FAF7F2] text-xs font-bold uppercase tracking-wider hover:bg-[#242120] transition shadow-xs"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#3B2926] dark:bg-[#D9A6A0] text-[#FAF7F2] dark:text-[#120E0D] text-xs font-bold uppercase tracking-wider hover:opacity-90 transition shadow-xs"
             >
               Shop New Arrivals
             </Link>
             <Link
               to="/profile"
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-white text-[#3B2926] border border-[#EDE3D8] text-xs font-bold uppercase tracking-wider hover:bg-[#FAF7F2] transition"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#FAF7F2] dark:bg-[#120E0D] text-[#3B2926] dark:text-[#FAF7F2] border border-[#EDE3D8] dark:border-[#362B27] text-xs font-bold uppercase tracking-wider hover:border-[#D9A6A0] transition"
             >
               Edit Profile
             </Link>
@@ -74,86 +87,91 @@ const CustomerDashboard = () => {
         </header>
 
         {error && (
-          <div className="[padding:14px_18px] [border:1px_solid_#fecaca] [border-radius:12px] [background:#fef2f2] [color:#b91c1c] [font-size:14px]">
+          <div className="p-4 border border-rose-200 dark:border-rose-900/50 rounded-2xl bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-200 text-xs">
             {error}
           </div>
         )}
 
         {/* 3 Metric Cards */}
-        <section className="dashboard-metrics [display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:18px] [@media(max-width:768px)]:[grid-template-columns:1fr]">
-          <div className="metric-card [padding:22px] [border:1px_solid_var(--border-color)] [border-radius:16px] [background:var(--bg-card)] [display:grid] [gap:8px]">
-            <span className="[font-size:12px] [text-transform:uppercase] [letter-spacing:0.06em] [color:var(--text-secondary)]">
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          <div className="p-5 sm:p-6 border border-[#EDE3D8] dark:border-[#362B27] rounded-2xl bg-white dark:bg-[#1E1715] shadow-xs flex flex-col gap-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D9A6A0]">
               Total Orders
             </span>
-            <strong className="[font-size:26px] [color:var(--text-primary)]">
+            <strong className="font-serif text-3xl text-[#3B2926] dark:text-[#FAF7F2]">
               {loading ? "..." : orders.length}
             </strong>
-            <span className="[font-size:12px] [color:var(--text-secondary)]">
+            <span className="text-xs text-[#242120]/65 dark:text-[#D6CCC2]">
               Lifetime purchases made
             </span>
           </div>
 
-          <div className="metric-card [padding:22px] [border:1px_solid_var(--border-color)] [border-radius:16px] [background:var(--bg-card)] [display:grid] [gap:8px]">
-            <span className="[font-size:12px] [text-transform:uppercase] [letter-spacing:0.06em] [color:var(--text-secondary)]">
+          <div className="p-5 sm:p-6 border border-[#EDE3D8] dark:border-[#362B27] rounded-2xl bg-white dark:bg-[#1E1715] shadow-xs flex flex-col gap-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D9A6A0]">
               Latest Order Status
             </span>
-            <strong className="[font-size:20px] [text-transform:capitalize] [color:#10b981]">
-              {loading ? "..." : recentOrders[0]?.status || "No orders yet"}
+            <strong className="font-serif text-2xl capitalize text-emerald-600 dark:text-emerald-400">
+              {loading ? "..." : recentOrders[0]?.status?.replace("_", " ") || "No orders yet"}
             </strong>
-            <span className="[font-size:12px] [color:var(--text-secondary)]">
-              {recentOrders[0] ? `Ref: ${recentOrders[0].orderNumber || recentOrders[0]._id}` : "Ready to place your first order"}
+            <span className="text-xs text-[#242120]/65 dark:text-[#D6CCC2] truncate">
+              {recentOrders[0]
+                ? `Ref: ${recentOrders[0].orderNumber || recentOrders[0]._id}`
+                : "Ready to place your first order"}
             </span>
           </div>
 
-          <div className="metric-card [padding:22px] [border:1px_solid_var(--border-color)] [border-radius:16px] [background:var(--bg-card)] [display:grid] [gap:8px]">
-            <span className="[font-size:12px] [text-transform:uppercase] [letter-spacing:0.06em] [color:var(--text-secondary)]">
+          <div className="p-5 sm:p-6 border border-[#EDE3D8] dark:border-[#362B27] rounded-2xl bg-white dark:bg-[#1E1715] shadow-xs flex flex-col gap-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D9A6A0]">
               Saved Address
             </span>
-            <strong className="[font-size:15px] [color:var(--text-primary)] [white-space:nowrap] [overflow:hidden] [text-overflow:ellipsis]">
+            <strong className="font-serif text-lg text-[#3B2926] dark:text-[#FAF7F2] truncate">
               {shipping ? `${shipping.city}, ${shipping.state}` : "No address saved"}
             </strong>
-            <span className="[font-size:12px] [color:var(--text-secondary)]">
+            <span className="text-xs text-[#242120]/65 dark:text-[#D6CCC2]">
               {shipping ? `PIN: ${shipping.postalCode}` : "Saved automatically at checkout"}
             </span>
           </div>
         </section>
 
         {/* 2-Column Section: Saved Address & Quick Shortcuts */}
-        <section className="dashboard-grid [display:grid] [grid-template-columns:1fr_1fr] [gap:20px] [@media(max-width:768px)]:[grid-template-columns:1fr]">
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Saved Delivery Address Card */}
-          <div className="dashboard-card [padding:24px] [border:1px_solid_var(--border-color)] [border-radius:18px] [background:var(--bg-card)]">
-            <div className="[display:flex] [align-items:center] [justify-content:space-between] [margin-bottom:14px]">
-              <div className="[display:flex] [align-items:center] [gap:8px]">
-                <span className="[font-size:18px]">📍</span>
-                <h3 className="[margin:0] [font-size:1.05rem] [color:var(--text-primary)]">
+          <div className="p-6 border border-[#EDE3D8] dark:border-[#362B27] rounded-2xl bg-white dark:bg-[#1E1715] shadow-xs">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2.5">
+                <span className="w-8 h-8 rounded-lg bg-[#FAF7F2] dark:bg-[#2B221F] border border-[#EDE3D8] dark:border-[#362B27] flex items-center justify-center text-[#D9A6A0]">
+                  <FiMapPin className="text-sm" />
+                </span>
+                <h3 className="m-0 font-serif text-lg font-semibold text-[#3B2926] dark:text-[#FAF7F2]">
                   Default Delivery Address
                 </h3>
               </div>
               <Link
                 to="/profile"
-                className="[font-size:12px] [font-weight:700] [color:var(--primary-color)] [text-decoration:none]"
+                className="text-xs font-bold uppercase tracking-wider text-[#D9A6A0] hover:underline"
               >
-                {shipping ? "Change" : "Add Address"}
+                {shipping ? "Update" : "Add"}
               </Link>
             </div>
 
             {shipping ? (
-              <div className="[background:var(--bg-secondary)] [border:1px_solid_var(--border-color)] [border-radius:12px] [padding:16px] [font-size:13px] [line-height:1.6] [color:var(--text-secondary)]">
-                <strong className="[display:block] [color:var(--text-primary)] [font-size:14px]">
+              <div className="bg-[#FAF7F2] dark:bg-[#120E0D] border border-[#EDE3D8] dark:border-[#362B27] rounded-xl p-4 text-xs leading-relaxed text-[#242120]/75 dark:text-[#D6CCC2]">
+                <strong className="block text-[#3B2926] dark:text-[#FAF7F2] text-sm mb-0.5">
                   {shipping.fullName}
                 </strong>
                 <div>{shipping.street}</div>
                 <div>{shipping.city}, {shipping.state} - {shipping.postalCode}</div>
-                <div className="[margin-top:6px] [font-weight:600] [color:var(--text-primary)]">
-                  📞 Phone: {shipping.phone}
+                <div className="mt-2 inline-flex items-center gap-1.5 font-semibold text-[#3B2926] dark:text-[#FAF7F2]">
+                  <FiPhone className="text-[#D9A6A0]" />
+                  <span>{shipping.phone}</span>
                 </div>
               </div>
             ) : (
-              <div className="[background:var(--bg-secondary)] [border:1px_dashed_var(--border-color)] [border-radius:12px] [padding:20px] [text-align:center] [color:var(--text-secondary)] [font-size:13px]">
-                <p className="[margin:0_0_8px]">No default shipping address saved yet.</p>
+              <div className="bg-[#FAF7F2] dark:bg-[#120E0D] border border-dashed border-[#EDE3D8] dark:border-[#362B27] rounded-xl p-6 text-center text-xs text-[#242120]/70 dark:text-[#D6CCC2]">
+                <p className="m-0 mb-2">No default shipping address saved yet.</p>
                 <Link
                   to="/products"
-                  className="[font-size:12px] [font-weight:700] [color:var(--primary-color)]"
+                  className="font-bold text-[#3B2926] dark:text-[#D9A6A0] underline"
                 >
                   Shop now and save address during checkout →
                 </Link>
@@ -162,64 +180,74 @@ const CustomerDashboard = () => {
           </div>
 
           {/* Quick Shortcuts */}
-          <div className="dashboard-card [padding:24px] [border:1px_solid_var(--border-color)] [border-radius:18px] [background:var(--bg-card)]">
-            <div className="[display:flex] [align-items:center] [gap:8px] [margin-bottom:16px]">
-              <span className="[font-size:18px]">⚡</span>
-              <h3 className="[margin:0] [font-size:1.05rem] [color:var(--text-primary)]">
+          <div className="p-6 border border-[#EDE3D8] dark:border-[#362B27] rounded-2xl bg-white dark:bg-[#1E1715] shadow-xs">
+            <div className="flex items-center gap-2.5 mb-4">
+              <span className="w-8 h-8 rounded-lg bg-[#FAF7F2] dark:bg-[#2B221F] border border-[#EDE3D8] dark:border-[#362B27] flex items-center justify-center text-[#D9A6A0]">
+                <FiZap className="text-sm" />
+              </span>
+              <h3 className="m-0 font-serif text-lg font-semibold text-[#3B2926] dark:text-[#FAF7F2]">
                 Quick Shortcuts
               </h3>
             </div>
 
-            <div className="shortcuts-grid [display:grid] [grid-template-columns:repeat(2,_1fr)] [gap:12px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Link
                 to="/orders"
-                className="shortcut-item [padding:14px] [border:1px_solid_var(--border-color)] [border-radius:12px] [background:var(--bg-secondary)] [text-decoration:none] [display:flex] [align-items:center] [gap:10px] [transition:all_0.15s] hover:[border-color:var(--primary-color)]"
+                className="p-3.5 border border-[#EDE3D8] dark:border-[#362B27] rounded-xl bg-[#FAF7F2] dark:bg-[#120E0D] flex items-center gap-3 transition hover:border-[#D9A6A0]"
               >
-                <span className="[font-size:20px]">📦</span>
-                <div>
-                  <strong className="[display:block] [font-size:13px] [color:var(--text-primary)]">
+                <span className="w-9 h-9 rounded-lg bg-white dark:bg-[#1E1715] border border-[#EDE3D8] dark:border-[#362B27] flex items-center justify-center text-[#3B2926] dark:text-[#D9A6A0] shrink-0">
+                  <FiPackage className="text-base" />
+                </span>
+                <div className="min-w-0">
+                  <strong className="block text-xs text-[#3B2926] dark:text-[#FAF7F2]">
                     All Orders
                   </strong>
-                  <span className="[font-size:11px] [color:var(--text-secondary)]">Track & invoices</span>
+                  <span className="text-[11px] text-[#242120]/60 dark:text-[#9E9188]">Track &amp; invoices</span>
                 </div>
               </Link>
 
               <Link
                 to="/wishlist"
-                className="shortcut-item [padding:14px] [border:1px_solid_var(--border-color)] [border-radius:12px] [background:var(--bg-secondary)] [text-decoration:none] [display:flex] [align-items:center] [gap:10px] [transition:all_0.15s] hover:[border-color:var(--primary-color)]"
+                className="p-3.5 border border-[#EDE3D8] dark:border-[#362B27] rounded-xl bg-[#FAF7F2] dark:bg-[#120E0D] flex items-center gap-3 transition hover:border-[#D9A6A0]"
               >
-                <span className="[font-size:20px]">💖</span>
-                <div>
-                  <strong className="[display:block] [font-size:13px] [color:var(--text-primary)]">
+                <span className="w-9 h-9 rounded-lg bg-white dark:bg-[#1E1715] border border-[#EDE3D8] dark:border-[#362B27] flex items-center justify-center text-[#3B2926] dark:text-[#D9A6A0] shrink-0">
+                  <FiHeart className="text-base" />
+                </span>
+                <div className="min-w-0">
+                  <strong className="block text-xs text-[#3B2926] dark:text-[#FAF7F2]">
                     Wishlist
                   </strong>
-                  <span className="[font-size:11px] [color:var(--text-secondary)]">Saved favorites</span>
+                  <span className="text-[11px] text-[#242120]/60 dark:text-[#9E9188]">Saved favorites</span>
                 </div>
               </Link>
 
               <Link
                 to="/cart"
-                className="shortcut-item [padding:14px] [border:1px_solid_var(--border-color)] [border-radius:12px] [background:var(--bg-secondary)] [text-decoration:none] [display:flex] [align-items:center] [gap:10px] [transition:all_0.15s] hover:[border-color:var(--primary-color)]"
+                className="p-3.5 border border-[#EDE3D8] dark:border-[#362B27] rounded-xl bg-[#FAF7F2] dark:bg-[#120E0D] flex items-center gap-3 transition hover:border-[#D9A6A0]"
               >
-                <span className="[font-size:20px]">🛍️</span>
-                <div>
-                  <strong className="[display:block] [font-size:13px] [color:var(--text-primary)]">
+                <span className="w-9 h-9 rounded-lg bg-white dark:bg-[#1E1715] border border-[#EDE3D8] dark:border-[#362B27] flex items-center justify-center text-[#3B2926] dark:text-[#D9A6A0] shrink-0">
+                  <FiShoppingBag className="text-base" />
+                </span>
+                <div className="min-w-0">
+                  <strong className="block text-xs text-[#3B2926] dark:text-[#FAF7F2]">
                     Shopping Bag
                   </strong>
-                  <span className="[font-size:11px] [color:var(--text-secondary)]">Checkout items</span>
+                  <span className="text-[11px] text-[#242120]/60 dark:text-[#9E9188]">Checkout items</span>
                 </div>
               </Link>
 
               <Link
                 to="/profile"
-                className="shortcut-item [padding:14px] [border:1px_solid_var(--border-color)] [border-radius:12px] [background:var(--bg-secondary)] [text-decoration:none] [display:flex] [align-items:center] [gap:10px] [transition:all_0.15s] hover:[border-color:var(--primary-color)]"
+                className="p-3.5 border border-[#EDE3D8] dark:border-[#362B27] rounded-xl bg-[#FAF7F2] dark:bg-[#120E0D] flex items-center gap-3 transition hover:border-[#D9A6A0]"
               >
-                <span className="[font-size:20px]">🔒</span>
-                <div>
-                  <strong className="[display:block] [font-size:13px] [color:var(--text-primary)]">
+                <span className="w-9 h-9 rounded-lg bg-white dark:bg-[#1E1715] border border-[#EDE3D8] dark:border-[#362B27] flex items-center justify-center text-[#3B2926] dark:text-[#D9A6A0] shrink-0">
+                  <FiLock className="text-base" />
+                </span>
+                <div className="min-w-0">
+                  <strong className="block text-xs text-[#3B2926] dark:text-[#FAF7F2]">
                     Security
                   </strong>
-                  <span className="[font-size:11px] [color:var(--text-secondary)]">Password & avatar</span>
+                  <span className="text-[11px] text-[#242120]/60 dark:text-[#9E9188]">Password &amp; avatar</span>
                 </div>
               </Link>
             </div>
@@ -227,65 +255,64 @@ const CustomerDashboard = () => {
         </section>
 
         {/* Recent Orders List */}
-        <section className="customer-dashboard__orders [padding:28px] [border:1px_solid_var(--border-color)] [border-radius:20px] [background:var(--bg-card)]">
-          <div className="[display:flex] [justify-content:space-between] [align-items:center] [margin-bottom:20px]">
+        <section className="p-6 sm:p-7 border border-[#EDE3D8] dark:border-[#362B27] rounded-3xl bg-white dark:bg-[#1E1715] shadow-xs">
+          <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
             <div>
-              <p className="[margin:0_0_4px] [color:var(--primary-color)] [font-size:12px] [font-weight:800] [letter-spacing:0.12em] [text-transform:uppercase]">
+              <p className="m-0 mb-0.5 text-[#D9A6A0] text-[10px] font-bold tracking-[0.24em] uppercase">
                 Order History
               </p>
-              <h2 className="[margin:0] [font-size:1.3rem] [font-weight:800] [color:var(--text-primary)]">
+              <h2 className="m-0 font-serif text-xl sm:text-2xl font-semibold text-[#3B2926] dark:text-[#FAF7F2]">
                 Recent Orders
               </h2>
             </div>
             <Link
               to="/orders"
-              className="[font-size:13px] [font-weight:700] [color:var(--primary-color)] [text-decoration:none]"
+              className="text-xs font-bold uppercase tracking-wider text-[#D9A6A0] hover:underline"
             >
               View all orders →
             </Link>
           </div>
 
           {loading ? (
-            <p className="[padding:30px] [text-align:center] [color:var(--text-secondary)]">
+            <p className="py-8 text-center text-xs text-[#242120]/60 dark:text-[#D6CCC2]">
               Loading your recent orders...
             </p>
           ) : recentOrders.length === 0 ? (
-            <div className="[padding:40px_20px] [text-align:center] [border:1px_dashed_var(--border-color)] [border-radius:16px] [background:var(--bg-secondary)]">
-              <span className="[font-size:36px] [display:block] [margin-bottom:10px]">💄</span>
-              <h3 className="[margin:0_0_6px] [font-size:1.1rem] [color:var(--text-primary)]">
+            <div className="py-10 px-5 text-center border border-dashed border-[#EDE3D8] dark:border-[#362B27] rounded-2xl bg-[#FAF7F2] dark:bg-[#120E0D]">
+              <h3 className="m-0 mb-1.5 font-serif text-lg text-[#3B2926] dark:text-[#FAF7F2]">
                 Your beauty journey starts here
               </h3>
-              <p className="[margin:0_0_18px] [font-size:13px] [color:var(--text-secondary)]">
-                You haven't placed any cosmetics orders yet.
+              <p className="m-0 mb-5 text-xs text-[#242120]/70 dark:text-[#D6CCC2]">
+                You haven&apos;t placed any cosmetics orders yet.
               </p>
               <Link
                 to="/products"
-                className="[display:inline-flex] [align-items:center] [justify-content:center] [padding:12px_24px] [border-radius:10px] [background:var(--primary-color)] [color:#fff] [font-size:13px] [font-weight:700] [text-decoration:none]"
+                className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-[#3B2926] dark:bg-[#D9A6A0] text-[#FAF7F2] dark:text-[#120E0D] text-xs font-bold uppercase tracking-wider hover:opacity-90"
               >
                 Browse Cosmetics
               </Link>
             </div>
           ) : (
-            <div className="[display:grid] [gap:12px]">
+            <div className="grid gap-3">
               {recentOrders.map((order) => (
                 <div
                   key={order._id}
-                  className="[display:grid] [grid-template-columns:1.2fr_1fr_1fr_auto_auto] [align-items:center] [gap:16px] [padding:16px] [border:1px_solid_var(--border-color)] [border-radius:14px] [background:var(--bg-secondary)] [transition:all_0.15s] hover:[border-color:var(--primary-color)] [@media(max-width:768px)]:[grid-template-columns:1fr_1fr] [@media(max-width:500px)]:[grid-template-columns:1fr]"
+                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_0.9fr_auto_auto] items-center gap-4 p-4 border border-[#EDE3D8] dark:border-[#362B27] rounded-2xl bg-[#FAF7F2] dark:bg-[#120E0D] transition hover:border-[#D9A6A0]"
                 >
-                  <div>
-                    <span className="[display:block] [font-size:11px] [text-transform:uppercase] [color:var(--text-secondary)] [letter-spacing:0.06em]">
+                  <div className="min-w-0">
+                    <span className="block text-[10px] font-bold uppercase text-[#242120]/50 dark:text-[#9E9188] tracking-wider">
                       Order ID
                     </span>
-                    <strong className="[font-size:13px] [color:var(--text-primary)]">
+                    <strong className="text-xs font-mono text-[#3B2926] dark:text-[#FAF7F2] truncate block">
                       {order.orderNumber || order._id}
                     </strong>
                   </div>
 
                   <div>
-                    <span className="[display:block] [font-size:11px] [text-transform:uppercase] [color:var(--text-secondary)] [letter-spacing:0.06em]">
+                    <span className="block text-[10px] font-bold uppercase text-[#242120]/50 dark:text-[#9E9188] tracking-wider">
                       Placed on
                     </span>
-                    <span className="[font-size:13px] [color:var(--text-primary)]">
+                    <span className="text-xs text-[#242120] dark:text-[#D6CCC2]">
                       {new Date(order.createdAt).toLocaleDateString("en-IN", {
                         day: "numeric",
                         month: "short",
@@ -295,25 +322,25 @@ const CustomerDashboard = () => {
                   </div>
 
                   <div>
-                    <span className="[display:block] [font-size:11px] [text-transform:uppercase] [color:var(--text-secondary)] [letter-spacing:0.06em]">
+                    <span className="block text-[10px] font-bold uppercase text-[#242120]/50 dark:text-[#9E9188] tracking-wider">
                       Amount
                     </span>
-                    <strong className="[font-size:14px] [color:#e11d48]">
+                    <strong className="font-serif text-sm text-[#3B2926] dark:text-[#D9A6A0]">
                       ₹{Number(order.total || 0).toFixed(2)}
                     </strong>
                   </div>
 
                   <div>
                     <span
-                      className={`[display:inline-flex] [align-items:center] [padding:4px_10px] [border-radius:999px] [font-size:11px] [font-weight:700] [text-transform:capitalize] ${
+                      className={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold capitalize ${
                         order.status === "delivered"
-                          ? "[background:#dcfce7] [color:#15803d]"
+                          ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
                           : order.status === "cancelled"
-                          ? "[background:#fee2e2] [color:#b91c1c]"
-                          : "[background:#fef3c7] [color:#b45309]"
+                            ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300"
+                            : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300"
                       }`}
                     >
-                      ● {order.status}
+                      ● {order.status.replace("_", " ")}
                     </span>
                   </div>
 
@@ -321,7 +348,7 @@ const CustomerDashboard = () => {
                     <button
                       type="button"
                       onClick={() => navigate(`/orders/${order._id}`)}
-                      className="[border:1px_solid_var(--border-color)] [background:var(--bg-card)] [color:var(--text-primary)] [border-radius:8px] [padding:8px_14px] [font-size:12px] [font-weight:700] [cursor:pointer] [transition:all_0.15s] hover:[border-color:var(--primary-color)] hover:[color:var(--primary-color)]"
+                      className="w-full sm:w-auto border border-[#EDE3D8] dark:border-[#362B27] bg-white dark:bg-[#1E1715] text-[#3B2926] dark:text-[#FAF7F2] rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider cursor-pointer transition hover:border-[#D9A6A0]"
                     >
                       View Details
                     </button>

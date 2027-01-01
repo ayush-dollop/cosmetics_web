@@ -41,7 +41,7 @@ export default function AnnouncementBar() {
   return (
     <aside
       aria-label="Promotions and Announcements"
-      className="relative z-50 flex min-h-[38px] items-center justify-center bg-[#3B2926] px-4 py-1.5 text-center text-[11px] font-semibold tracking-[0.14em] text-[#FAF7F2] transition-all duration-300 sm:text-[12px]"
+      className="relative z-50 flex min-h-[36px] items-center justify-center bg-[#3B2926] dark:bg-[#1E1715] border-b border-transparent dark:border-[#362B27] px-9 py-1.5 text-center text-[10px] font-semibold tracking-[0.12em] text-[#FAF7F2] transition-all duration-300 sm:px-12 sm:text-[12px]"
     >
       <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
         <span className="inline-block transition-opacity duration-500">

@@ -1,17 +1,18 @@
 import { useTheme } from "../../../context/useTheme.js";
-function ThemeToggle() {
+function ThemeToggle({ compact = false }) {
   const { toggleTheme, isDark } = useTheme();
 
   return (
-    <div className="ml-[15px] flex items-center justify-center max-[768px]:ml-[10px]">
+    <div className={compact ? "flex items-center justify-center" : "ml-1 flex items-center justify-center"}>
       <button
-        className="group flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 transition-transform duration-200 hover:scale-[1.05] active:scale-[0.95] focus:outline-none focus-visible:[&_.toggle-track]:outline focus-visible:[&_.toggle-track]:outline-2 focus-visible:[&_.toggle-track]:outline-[var(--primary-color)] focus-visible:[&_.toggle-track]:outline-offset-2 motion-reduce:transition-none"
+        type="button"
+        className="group flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 transition-transform duration-200 hover:scale-[1.05] active:scale-[0.95] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A6A0] rounded-full motion-reduce:transition-none"
         onClick={toggleTheme}
         aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
         title={`Switch to ${isDark ? "light" : "dark"} mode`}
       >
-        <div className="relative h-[26px] w-[50px] rounded-[50px] border-2 border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-[inset_0_2px_4px_rgba(0,0,0,0.1)] transition-all duration-300 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] group-hover:border-[var(--primary-color)] group-hover:shadow-[0_0_0_3px_var(--primary-light),inset_0_2px_4px_rgba(0,0,0,0.1)] max-[768px]:h-6 max-[768px]:w-11 motion-reduce:transition-none">
-          <div className={`absolute left-[2px] top-[2px] flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--primary-color),var(--secondary-color))] shadow-[0_2px_6px_rgba(0,0,0,0.2)] transition-all duration-300 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] group-hover:shadow-[0_0_15px_rgba(255,63,108,0.5),0_2px_6px_rgba(0,0,0,0.2)] max-[768px]:h-4 max-[768px]:w-4 motion-reduce:transition-none ${isDark ? "left-[26px] bg-[linear-gradient(135deg,#667eea,#764ba2)] max-[768px]:left-[22px] group-hover:shadow-[0_0_15px_rgba(102,126,234,0.5),0_2px_6px_rgba(0,0,0,0.2)]" : ""}`}>
+        <div className="relative h-[26px] w-[50px] rounded-[50px] border border-[#EDE3D8] dark:border-[#362B27] bg-white dark:bg-[#221A18] shadow-inner transition-all duration-300 group-hover:border-[#D9A6A0] max-[768px]:h-6 max-[768px]:w-11 motion-reduce:transition-none">
+          <div className={`absolute left-[2px] top-[2px] flex h-[20px] w-[20px] items-center justify-center rounded-full shadow-md transition-all duration-300 max-[768px]:h-[18px] max-[768px]:w-[18px] motion-reduce:transition-none ${isDark ? "left-[26px] bg-gradient-to-br from-[#D9A6A0] to-[#3B2926] max-[768px]:left-[22px]" : "bg-gradient-to-br from-[#3B2926] to-[#D9A6A0]"}`}>
             <div className="relative flex h-4 w-4 items-center justify-center">
               <svg
                 className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 origin-center text-white opacity-0 transition-[opacity,scale,rotate] duration-[400ms] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [stroke-width:2.5] motion-reduce:transition-none motion-reduce:animate-none ${!isDark ? "rotate-0 scale-100 animate-[spin_20s_linear_infinite] opacity-100" : "rotate-[-180deg] scale-0 animate-none"}`}

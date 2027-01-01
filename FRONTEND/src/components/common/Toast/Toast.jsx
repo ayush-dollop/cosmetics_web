@@ -1,60 +1,108 @@
 import { useCallback, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { FiCheckCircle, FiAlertCircle, FiInfo, FiAlertTriangle, FiX } from "react-icons/fi";
 import ToastContext from "./ToastContext.js";
 
-// ─── Icons ──────────────────────────────────────────────────────────────────
 const ICONS = {
-  success: <FiCheckCircle className="text-emerald-500 text-lg shrink-0" />,
-  error: <FiAlertCircle className="text-rose-500 text-lg shrink-0" />,
-  info: <FiInfo className="text-blue-500 text-lg shrink-0" />,
-  warning: <FiAlertTriangle className="text-amber-500 text-lg shrink-0" />,
+  success: <FiCheckCircle className="text-emerald-500 text-base shrink-0" />,
+  error: <FiAlertCircle className="text-rose-500 text-base shrink-0" />,
+  info: <FiInfo className="text-blue-500 text-base shrink-0" />,
+  warning: <FiAlertTriangle className="text-amber-500 text-base shrink-0" />,
 };
 
-// ─── Single Toast Item ───────────────────────────────────────────────────────
-const ToastItem = ({ toast, onRemove }) => {
-  const [exiting, setExiting] = useState(false);
-  const shouldReduceMotion = useReducedMotion();
+const MAX_VISIBLE_TOASTS = 2;
 
-  const handleClose = () => {
-    setExiting(true);
-    setTimeout(() => onRemove(toast.id), 280);
-  };
+const ToastItem = ({ toast, onRemove }) => {
+  const shouldReduceMotion = useReducedMotion();
 
   return (
     <motion.div
-      className={`pointer-events-auto flex items-center gap-3 rounded-lg border-l-4 bg-[var(--bg-card,#fff)] px-[18px] py-[14px] text-[14px] font-medium text-[var(--text-primary,#282c3f)] shadow-[0_4px_20px_rgba(0,0,0,0.15)] ${toast.type === "success" ? "border-l-[#22c55e]" : toast.type === "error" ? "border-l-[#ef4444]" : toast.type === "warning" ? "border-l-[#f59e0b]" : "border-l-[#3b82f6]"}`}
-      initial={shouldReduceMotion ? false : { opacity: 0, x: 40 }}
-      animate={shouldReduceMotion ? { opacity: 1, x: 0 } : exiting ? { opacity: 0, x: 40 } : { opacity: 1, x: 0 }}
-      transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
+      layout
+      className={`pointer-events-auto flex items-center gap-2.5 rounded-xl border border-[#EDE3D8] dark:border-[#362B27] border-l-4 bg-white/95 dark:bg-[#1E1715]/95 backdrop-blur-md px-3.5 py-2.5 text-xs font-medium text-[#242120] dark:text-[#FAF7F2] shadow-lg ${
+        toast.type === "success"
+          ? "border-l-emerald-500"
+          : toast.type === "error"
+            ? "border-l-rose-500"
+            : toast.type === "warning"
+              ? "border-l-amber-500"
+              : "border-l-[#D9A6A0]"
+      }`}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: -10, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: 30, scale: 0.95 }}
+      transition={{ duration: 0.2 }}
     >
-      <span className="shrink-0 flex items-center">{ICONS[toast.type] || <FiInfo className="text-blue-500 text-lg" />}</span>
-      <span className="flex-1 leading-[1.4]">{toast.message}</span>
-      <button className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-[16px] leading-none text-[var(--text-secondary,#7e8185)] hover:text-[var(--text-primary,#282c3f)]" onClick={handleClose} aria-label="Close">
-        <FiX className="text-base" />
+      <span className="shrink-0 flex items-center">
+        {ICONS[toast.type] || <FiInfo className="text-[#D9A6A0] text-base" />}
+      </span>
+      <span className="flex-1 leading-snug">{toast.message}</span>
+      <button
+        type="button"
+        className="shrink-0 cursor-pointer border-0 bg-transparent p-0.5 text-[#242120]/50 dark:text-[#9E9188] hover:text-[#3B2926] dark:hover:text-[#FAF7F2] transition"
+        onClick={() => onRemove(toast.id)}
+        aria-label="Close notification"
+      >
+        <FiX className="text-sm" />
       </button>
     </motion.div>
   );
 };
 
-// ─── Provider ────────────────────────────────────────────────────────────────
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
   const idRef = useRef(0);
-
-  const showToast = useCallback((message, type = "info", duration = 3500) => {
-    const id = ++idRef.current;
-    setToasts((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, duration);
-  }, []);
+  const timersRef = useRef(new Map());
 
   const removeToast = useCallback((id) => {
+    const existingTimer = timersRef.current.get(id);
+    if (existingTimer) {
+      clearTimeout(existingTimer);
+      timersRef.current.delete(id);
+    }
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  // Convenience helpers
+  const showToast = useCallback(
+    (message, type = "info", duration = 2400) => {
+      const id = ++idRef.current;
+
+      setToasts((prev) => {
+        // Deduplicate identical active toast messages so repeated clicks stay clean
+        const filtered = prev.filter((item) => {
+          if (item.message === message && item.type === type) {
+            const oldTimer = timersRef.current.get(item.id);
+            if (oldTimer) {
+              clearTimeout(oldTimer);
+              timersRef.current.delete(item.id);
+            }
+            return false;
+          }
+          return true;
+        });
+
+        const next = [...filtered, { id, message, type }];
+        if (next.length > MAX_VISIBLE_TOASTS) {
+          const dropped = next.slice(0, next.length - MAX_VISIBLE_TOASTS);
+          dropped.forEach((d) => {
+            const t = timersRef.current.get(d.id);
+            if (t) {
+              clearTimeout(t);
+              timersRef.current.delete(d.id);
+            }
+          });
+          return next.slice(-MAX_VISIBLE_TOASTS);
+        }
+        return next;
+      });
+
+      const timer = setTimeout(() => {
+        removeToast(id);
+      }, duration);
+      timersRef.current.set(id, timer);
+    },
+    [removeToast],
+  );
+
   const toast = {
     success: (msg, dur) => showToast(msg, "success", dur),
     error: (msg, dur) => showToast(msg, "error", dur),
@@ -65,10 +113,16 @@ export const ToastProvider = ({ children }) => {
   return (
     <ToastContext.Provider value={toast}>
       {children}
-      <div className="pointer-events-none fixed right-5 top-20 z-[99999] flex max-w-[360px] flex-col gap-[10px] max-[480px]:left-[10px] max-[480px]:right-[10px] max-[480px]:max-w-full" aria-live="polite" aria-atomic="false">
-        {toasts.map((t) => (
-          <ToastItem key={t.id} toast={t} onRemove={removeToast} />
-        ))}
+      <div
+        className="pointer-events-none fixed right-3 top-24 z-[99999] flex w-[calc(100vw-24px)] max-w-[330px] flex-col gap-2 sm:right-5"
+        aria-live="polite"
+        aria-atomic="false"
+      >
+        <AnimatePresence initial={false}>
+          {toasts.map((t) => (
+            <ToastItem key={t.id} toast={t} onRemove={removeToast} />
+          ))}
+        </AnimatePresence>
       </div>
     </ToastContext.Provider>
   );

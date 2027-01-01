@@ -2,14 +2,11 @@ import { useState, useEffect, useRef } from "react";
 import {
   FiSend,
   FiMessageSquare,
-  FiUser,
   FiPhone,
   FiMail,
   FiClock,
   FiSearch,
   FiCheck,
-  FiMapPin,
-  FiShield,
   FiInfo,
 } from "react-icons/fi";
 import { get, post } from "../../services/api";

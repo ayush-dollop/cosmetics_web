@@ -5,10 +5,11 @@ import {
   FiTrash2,
   FiRefreshCw,
   FiCheckCircle,
-  FiPercent,
-  FiCalendar,
 } from "react-icons/fi";
 import { get, post, del } from "../../services/api";
+
+const getDefaultCouponExpiry = () =>
+  new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
 export default function AdminCoupons() {
   const [coupons, setCoupons] = useState([]);
@@ -23,9 +24,7 @@ export default function AdminCoupons() {
   const [discountValue, setDiscountValue] = useState(15);
   const [minOrderAmount, setMinOrderAmount] = useState(500);
   const [maxDiscountAmount, setMaxDiscountAmount] = useState(300);
-  const [validTill, setValidTill] = useState(
-    new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
-  );
+  const [validTill, setValidTill] = useState(getDefaultCouponExpiry);
   const [submitting, setSubmitting] = useState(false);
 
   const fetchCoupons = async () => {

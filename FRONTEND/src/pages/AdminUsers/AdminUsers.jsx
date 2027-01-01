@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
-import { FiShield, FiSearch, FiRefreshCw, FiCheck, FiX, FiUser } from "react-icons/fi";
+import { FiSearch, FiRefreshCw, FiCheck, FiX } from "react-icons/fi";
 import { useAuth } from "../../context/useAuth.js";
 import { get, patch } from "../../services/api";
 
@@ -161,8 +161,7 @@ const AdminUsers = () => {
                 </tr>
               ) : (
                 filteredUsers.map((member) => {
-                  const isCurrentUser = member._id === user?._id;
-                  const memberIsAdmin = member.role === "admin";
+                  const isCurrentUser = member._id === (user?.id || user?._id);
                   const isActionLoading = actionLoadingId === member._id;
 
                   return (

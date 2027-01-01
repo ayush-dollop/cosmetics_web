@@ -2,13 +2,10 @@ import { useState, useEffect, useMemo } from "react";
 import {
   FiPackage,
   FiSearch,
-  FiCheckCircle,
   FiMapPin,
   FiPhone,
-  FiClock,
   FiCheck,
   FiX,
-  FiChevronDown,
 } from "react-icons/fi";
 import { get, patch } from "../../services/api";
 

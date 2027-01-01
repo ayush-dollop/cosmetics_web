@@ -1,8 +1,9 @@
 const notificationService = require("../services/notification.service");
 
 const getMyNotifications = async (req, res) => {
+  const userId = req.user.id || req.user._id;
   const { notifications, unreadCount } = await notificationService.getMyNotifications(
-    req.user._id
+    userId
   );
 
   res.status(200).json({
@@ -14,9 +15,10 @@ const getMyNotifications = async (req, res) => {
 };
 
 const markAsRead = async (req, res) => {
+  const userId = req.user.id || req.user._id;
   const notification = await notificationService.markAsRead(
     req.params.id,
-    req.user._id
+    userId
   );
 
   res.status(200).json({
@@ -27,7 +29,8 @@ const markAsRead = async (req, res) => {
 };
 
 const markAllAsRead = async (req, res) => {
-  await notificationService.markAllAsRead(req.user._id);
+  const userId = req.user.id || req.user._id;
+  await notificationService.markAllAsRead(userId);
 
   res.status(200).json({
     success: true,

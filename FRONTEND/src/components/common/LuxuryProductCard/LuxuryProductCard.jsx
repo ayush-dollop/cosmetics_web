@@ -72,13 +72,15 @@ export default function LuxuryProductCard({ product, badgeText }) {
     navigate(`/products/${productId}`);
   };
 
+  const isOutOfStock = Number(product.stock ?? 1) <= 0;
+
   return (
     <article
       onClick={handleCardClick}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#EDE3D8] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#D9A6A0]/50 hover:shadow-xl cursor-pointer"
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#EDE3D8] dark:border-[#362B27] bg-white dark:bg-[#1E1715] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D9A6A0]/60 hover:shadow-xl dark:hover:shadow-black/50 cursor-pointer"
     >
       {/* Product Image Frame */}
-      <div className="relative aspect-square w-full overflow-hidden bg-[#FAF7F2] p-6">
+      <div className="relative aspect-square w-full overflow-hidden bg-[#FAF7F2] dark:bg-[#16110F] p-6">
         <img
           src={resolveImage(product.image)}
           alt={name}
@@ -86,32 +88,40 @@ export default function LuxuryProductCard({ product, badgeText }) {
           onError={(e) => {
             e.target.src = FALLBACK_IMAGE;
           }}
-          className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-108"
+          className={`h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-108 ${
+            isOutOfStock ? "opacity-60 grayscale-[30%]" : ""
+          }`}
         />
 
         {/* Top Badges */}
         <div className="absolute left-3 top-3 flex flex-col gap-1.5 z-10">
           {badgeText && (
-            <span className="rounded-full bg-[#3B2926] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FAF7F2]">
+            <span className="rounded-full bg-[#3B2926] dark:bg-[#D9A6A0] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FAF7F2] dark:text-[#120E0D]">
               {badgeText}
             </span>
           )}
           {discount > 0 && (
-            <span className="rounded-full bg-[#D9A6A0] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#3B2926]">
+            <span className="rounded-full bg-[#D9A6A0] dark:bg-[#EDE3D8] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#3B2926]">
               {discount}% Off
+            </span>
+          )}
+          {isOutOfStock && (
+            <span className="rounded-full bg-rose-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+              Sold Out
             </span>
           )}
         </div>
 
         {/* Wishlist Button */}
         <button
+          type="button"
           onClick={handleWishlistToggle}
           aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#3B2926] shadow-sm backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:bg-white"
+          className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 dark:bg-[#221A18]/90 text-[#3B2926] dark:text-[#FAF7F2] shadow-sm backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:bg-white dark:hover:bg-[#2B221F]"
         >
           <svg
             className={`h-4 w-4 transition-colors ${
-              isWishlisted ? "fill-[#D9A6A0] text-[#D9A6A0]" : "fill-none text-[#3B2926]"
+              isWishlisted ? "fill-[#D9A6A0] text-[#D9A6A0]" : "fill-none text-[#3B2926] dark:text-[#FAF7F2]"
             }`}
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -131,12 +141,12 @@ export default function LuxuryProductCard({ product, badgeText }) {
         <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#D9A6A0]">
           {brand}
         </span>
-        <h3 className="mt-1 line-clamp-2 min-h-[40px] font-serif text-[15px] font-medium leading-snug text-[#3B2926] transition-colors group-hover:text-[#D9A6A0]">
+        <h3 className="mt-1 line-clamp-2 min-h-[40px] font-serif text-[15px] font-medium leading-snug text-[#3B2926] dark:text-[#FAF7F2] transition-colors group-hover:text-[#D9A6A0]">
           {name}
         </h3>
 
         {/* Rating */}
-        <div className="mt-2 flex items-center gap-1.5 text-xs text-[#242120]/70">
+        <div className="mt-2 flex items-center gap-1.5 text-xs text-[#242120]/70 dark:text-[#D6CCC2]">
           <div className="flex text-amber-500">
             {"★".repeat(Math.round(product.rating || 5))}
             {"☆".repeat(5 - Math.round(product.rating || 5))}
@@ -145,27 +155,30 @@ export default function LuxuryProductCard({ product, badgeText }) {
         </div>
 
         {/* Price & Action */}
-        <div className="mt-auto pt-4 flex items-center justify-between border-t border-[#EDE3D8]">
+        <div className="mt-auto pt-4 flex items-center justify-between border-t border-[#EDE3D8] dark:border-[#362B27]">
           <div className="flex flex-col">
-            <span className="text-base font-bold text-[#3B2926] sm:text-lg">
+            <span className="text-base font-bold text-[#3B2926] dark:text-[#FAF7F2] sm:text-lg">
               ₹{price.toLocaleString("en-IN")}
             </span>
             {originalPrice > price && (
-              <span className="text-xs text-[#242120]/50 line-through">
+              <span className="text-xs text-[#242120]/50 dark:text-[#9E9188] line-through">
                 ₹{originalPrice.toLocaleString("en-IN")}
               </span>
             )}
           </div>
 
           <button
+            type="button"
             onClick={handleAddToCart}
-            disabled={isAdding}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#3B2926] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#FAF7F2] transition-all hover:bg-[#242120] hover:shadow-md active:scale-95 disabled:opacity-50"
+            disabled={isAdding || isOutOfStock}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#3B2926] dark:bg-[#D9A6A0] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#FAF7F2] dark:text-[#120E0D] transition-all hover:bg-[#242120] dark:hover:bg-[#EDE3D8] hover:shadow-md active:scale-95 disabled:opacity-50"
           >
-            <span>{isAdding ? "..." : "Add"}</span>
-            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
+            <span>{isOutOfStock ? "Out" : isAdding ? "..." : "Add"}</span>
+            {!isOutOfStock && (
+              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+            )}
           </button>
         </div>
       </div>

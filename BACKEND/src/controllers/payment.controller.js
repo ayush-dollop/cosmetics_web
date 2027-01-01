@@ -81,6 +81,10 @@ const verifyPayment = async (req, res) => {
     throw new AppError("Order not found", 404);
   }
 
+  if (String(order.user) !== String(req.user.id) && req.user.role !== "admin") {
+    throw new AppError("You are not authorized to verify payment for this order", 403);
+  }
+
   // Cryptographic Signature Verification
   const keySecret = process.env.RAZORPAY_KEY_SECRET || process.env.RAZORPAY_SECRET;
   if (keySecret) {
@@ -101,7 +105,7 @@ const verifyPayment = async (req, res) => {
       // Log failed payment attempt for security audit
       await Payment.create({
         order: order._id,
-        user: req.user._id,
+        user: req.user.id,
         amount: order.total,
         gateway: "razorpay",
         status: "failed",
@@ -127,7 +131,7 @@ const verifyPayment = async (req, res) => {
   // Create isolated Payment transaction
   const paymentRecord = await Payment.create({
     order: order._id,
-    user: req.user._id,
+    user: req.user.id,
     amount: order.total,
     currency: "INR",
     gateway: "razorpay",
@@ -148,7 +152,7 @@ const verifyPayment = async (req, res) => {
  * Get user's payment history
  */
 const getMyPayments = async (req, res) => {
-  const payments = await Payment.find({ user: req.user._id })
+  const payments = await Payment.find({ user: req.user.id })
     .populate("order", "orderNumber total status items")
     .sort({ createdAt: -1 });
 

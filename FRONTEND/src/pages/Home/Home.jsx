@@ -10,7 +10,7 @@ import NewsletterSection from "./components/Newsletter/NewsletterSection.jsx";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#FAF7F2] text-[#242120] font-sans">
+    <main className="min-h-screen bg-[#FAF7F2] dark:bg-[#120E0D] text-[#242120] dark:text-[#FAF7F2] font-sans transition-colors">
       {/* Section 3: Hero Banner */}
       <HeroBanner />
 

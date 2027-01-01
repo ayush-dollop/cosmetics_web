@@ -1,4 +1,5 @@
 const Newsletter = require("../models/newsletter.model");
+const { sendNewsletterWelcomeEmail } = require("../services/email.service");
 const AppError = require("../utils/AppError");
 
 const subscribe = async (req, res) => {
@@ -29,9 +30,18 @@ const subscribe = async (req, res) => {
 
   await Newsletter.create({ email: normalized });
 
+  let emailSent = false;
+  try {
+    await sendNewsletterWelcomeEmail({ email: normalized });
+    emailSent = true;
+  } catch (err) {
+    console.warn("Newsletter welcome email skipped:", err.message);
+  }
+
   return res.status(201).json({
     success: true,
-    message: "Thank you for subscribing! Check your inbox for your 10% welcome privilege code.",
+    emailSent,
+    message: "Thank you for subscribing! Use code FIRST10 for your 10% welcome privilege.",
     code: "SUBSCRIBED_SUCCESS",
   });
 };

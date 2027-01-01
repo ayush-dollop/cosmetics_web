@@ -12,10 +12,8 @@ import "swiper/css/pagination";
 import "swiper/css/effect-coverflow";
 import { useNavigate } from "react-router-dom";
 import { FiStar } from "react-icons/fi";
-import { useToast } from "../../../components/common/Toast/useToast.js";
 function HeroSection() {
   const navigate = useNavigate();
-  const toast = useToast();
   const products = [
     {
       id: 1,
