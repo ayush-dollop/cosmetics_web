@@ -4,7 +4,38 @@ const AppError = require("../utils/AppError");
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 12;
-const MAX_LIMIT = 50;
+const MAX_LIMIT = 100;
+const CATEGORY_GROUPS = {
+  skincare: [
+    "Skincare",
+    "Serum",
+    "Toner",
+    "Face Wash",
+    "Face Cream",
+    "Moisturizer",
+    "Cleanser",
+    "Sunscreen",
+    "Eye Care",
+  ],
+  makeup: [
+    "Makeup",
+    "Blush",
+    "Highlighter",
+    "Bronzer",
+    "Eyeshadow",
+    "Foundation",
+    "Setting Powder",
+    "Concealer",
+    "Mascara",
+    "Primer",
+    "Lipstick",
+    "Lip Gloss",
+  ],
+  "lip care": ["Lip Care", "Lipstick", "Lip Gloss", "Lip Balm"],
+  fragrance: ["Fragrance", "Perfume", "Body Mist"],
+  "body care": ["Body Care", "Body Cream", "Body Lotion"],
+  "sun care": ["Sun Care", "Sunscreen"],
+};
 const SORT_OPTIONS = {
   price_asc: { price: 1, _id: 1 },
   price_desc: { price: -1, _id: 1 },
@@ -76,7 +107,14 @@ const getProducts = async (queryParams) => {
   }
 
   if (normalizedCategory) {
-    filter.category = new RegExp(`^${escapeRegex(normalizedCategory)}$`, "i");
+    const groupCategories = CATEGORY_GROUPS[normalizedCategory.toLowerCase()];
+    if (groupCategories) {
+      filter.category = {
+        $in: groupCategories.map((cat) => new RegExp(`^${escapeRegex(cat)}$`, "i")),
+      };
+    } else {
+      filter.category = new RegExp(`^${escapeRegex(normalizedCategory)}$`, "i");
+    }
   }
 
   if (normalizedBrand) {

@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import {
-  FiImage,
   FiPlus,
   FiTrash2,
   FiRefreshCw,

@@ -2,8 +2,8 @@ function Pagination({
   currentPage,
   totalPages,
   onPageChange,
-  itemsPerPage,
-  totalItems,
+  itemsPerPage = 12,
+  totalItems = 0,
 }) {
   const pageNumbers = [];
 
@@ -37,24 +37,25 @@ function Pagination({
 
   const visiblePages = getVisiblePages();
 
-  const startItem = (currentPage - 1) * itemsPerPage + 1;
+  const startItem = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
   const endItem = Math.min(currentPage * itemsPerPage, totalItems);
 
   return (
-    <div className="mt-10 flex flex-col items-center gap-5 border-t border-[var(--border-color)] py-[30px] max-[768px]:py-5">
-      <div className="font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] text-[var(--text-secondary)] max-[768px]:text-[13px]">
-        Showing {startItem}-{endItem} of {totalItems} items
+    <div className="mt-8 w-full flex flex-col items-center gap-4 border-t border-[#EDE3D8] dark:border-[#362B27] py-6">
+      <div className="text-xs sm:text-sm text-[#242120]/70 dark:text-[#D6CCC2] font-medium">
+        Showing {startItem}–{endItem} of {totalItems} items
       </div>
 
-      <div className="flex items-center gap-[10px] max-[768px]:flex-wrap max-[768px]:justify-center">
+      <div className="flex flex-wrap items-center justify-center gap-2">
         <button
-          className="flex cursor-pointer items-center gap-2 rounded border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-semibold text-[var(--text-primary)] transition-all duration-300 enabled:hover:border-[var(--primary-color)] enabled:hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-50 max-[768px]:px-3 max-[768px]:py-2 max-[768px]:text-[13px]"
+          type="button"
+          className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#EDE3D8] dark:border-[#362B27] bg-white dark:bg-[#1E1715] px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#3B2926] dark:text-[#FAF7F2] transition hover:border-[#D9A6A0] hover:bg-[#FAF7F2] dark:hover:bg-[#2B221F] disabled:cursor-not-allowed disabled:opacity-45"
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
         >
           <svg
-            width="16"
-            height="16"
+            width="15"
+            height="15"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -62,22 +63,28 @@ function Pagination({
           >
             <path d="M15 18l-6-6 6-6" />
           </svg>
-          Previous
+          <span>Previous</span>
         </button>
 
-        <div className="flex items-center gap-[5px] max-[480px]:gap-[3px]">
+        <div className="flex items-center gap-1.5">
           {visiblePages.map((page, index) =>
             page === "..." ? (
               <span
                 key={`ellipsis-${index}`}
-                className="px-2 text-[14px] text-[var(--text-secondary)]"
+                className="px-2 text-xs sm:text-sm text-[#242120]/50 dark:text-[#9E9188]"
               >
                 ...
               </span>
             ) : (
               <button
                 key={page}
-                className={`min-w-10 h-10 cursor-pointer rounded border border-[var(--border-color)] bg-[var(--bg-card)] px-3 font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-semibold text-[var(--text-primary)] transition-all duration-300 hover:border-[var(--primary-color)] hover:bg-[var(--bg-hover)] max-[768px]:h-9 max-[768px]:min-w-9 max-[768px]:text-[13px] max-[480px]:h-8 max-[480px]:min-w-8 max-[480px]:px-2 max-[480px]:text-xs ${currentPage === page ? "border-[var(--primary-color)] bg-[var(--primary-color)] text-[var(--text-inverse)]" : ""}`}
+                type="button"
+                aria-current={currentPage === page ? "page" : undefined}
+                className={`min-w-9 h-9 sm:min-w-10 sm:h-10 cursor-pointer rounded-xl border px-3 text-xs sm:text-sm font-bold transition ${
+                  currentPage === page
+                    ? "border-[#3B2926] dark:border-[#D9A6A0] bg-[#3B2926] dark:bg-[#D9A6A0] text-[#FAF7F2] dark:text-[#120E0D] shadow-sm"
+                    : "border-[#EDE3D8] dark:border-[#362B27] bg-white dark:bg-[#1E1715] text-[#3B2926] dark:text-[#FAF7F2] hover:border-[#D9A6A0] hover:bg-[#FAF7F2] dark:hover:bg-[#2B221F]"
+                }`}
                 onClick={() => onPageChange(page)}
               >
                 {page}
@@ -87,14 +94,15 @@ function Pagination({
         </div>
 
         <button
-          className="flex cursor-pointer items-center gap-2 rounded border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-[10px] font-['Gilroy',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] text-[14px] font-semibold text-[var(--text-primary)] transition-all duration-300 enabled:hover:border-[var(--primary-color)] enabled:hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-50 max-[768px]:px-3 max-[768px]:py-2 max-[768px]:text-[13px]"
+          type="button"
+          className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#EDE3D8] dark:border-[#362B27] bg-white dark:bg-[#1E1715] px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#3B2926] dark:text-[#FAF7F2] transition hover:border-[#D9A6A0] hover:bg-[#FAF7F2] dark:hover:bg-[#2B221F] disabled:cursor-not-allowed disabled:opacity-45"
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
         >
-          Next
+          <span>Next</span>
           <svg
-            width="16"
-            height="16"
+            width="15"
+            height="15"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"

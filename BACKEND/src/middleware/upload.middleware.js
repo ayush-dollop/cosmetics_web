@@ -1,5 +1,10 @@
+const fs = require("fs");
+const path = require("path");
 const multer = require("multer");
 const AppError = require("../utils/AppError");
+
+const uploadDir = path.resolve(__dirname, "../uploads");
+fs.mkdirSync(uploadDir, { recursive: true });
 
 const extensionByMimeType = {
   "image/jpeg": ".jpg",
@@ -9,7 +14,8 @@ const extensionByMimeType = {
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, "src/uploads/");
+    fs.mkdirSync(uploadDir, { recursive: true });
+    cb(null, uploadDir);
   },
 
   filename: (req, file, cb) => {

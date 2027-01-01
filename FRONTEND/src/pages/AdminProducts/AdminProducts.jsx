@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import {
   FiPlus,
   FiSearch,
@@ -6,12 +6,12 @@ import {
   FiTrash2,
   FiX,
   FiUploadCloud,
-  FiCheckCircle,
   FiAlertCircle,
   FiFilter,
   FiCheck,
 } from "react-icons/fi";
 import { get, del, postForm, putForm } from "../../services/api";
+import { resolveImage } from "../../utils/resolveImage";
 
 const emptyForm = {
   name: "",
@@ -68,6 +68,15 @@ export default function AdminProducts() {
     fetchProducts();
   }, []);
 
+  const closeDrawer = useCallback(() => {
+    setIsDrawerOpen(false);
+    setEditingProduct(null);
+    setForm(emptyForm);
+    setSelectedFile(null);
+    setFilePreview("");
+    setFormError("");
+  }, []);
+
   // Keyboard Accessibility: Close drawer on Escape key
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -77,7 +86,7 @@ export default function AdminProducts() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isDrawerOpen]);
+  }, [isDrawerOpen, closeDrawer]);
 
   const openAddDrawer = () => {
     setEditingProduct(null);
@@ -101,21 +110,9 @@ export default function AdminProducts() {
       rating: product.rating ?? "4.5",
     });
     setSelectedFile(null);
-    const existingImg = product.image?.startsWith("http")
-      ? product.image
-      : `http://localhost:5000${product.image || ""}`;
-    setFilePreview(existingImg);
+    setFilePreview(product.image ? resolveImage(product.image) : "");
     setFormError("");
     setIsDrawerOpen(true);
-  };
-
-  const closeDrawer = () => {
-    setIsDrawerOpen(false);
-    setEditingProduct(null);
-    setForm(emptyForm);
-    setSelectedFile(null);
-    setFilePreview("");
-    setFormError("");
   };
 
   const handleFileChange = (e) => {

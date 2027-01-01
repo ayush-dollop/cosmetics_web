@@ -75,12 +75,13 @@ export const getCart = async () => {
   return readLocalCart();
 };
 
-export const addToCart = async (product) => {
+export const addToCart = async (product, quantity = 1) => {
   const productId = product?._id || product?.id;
+  const qty = Math.max(1, Math.min(50, Number(quantity) || 1));
   if (!productId) throw new Error("A valid product is required.");
 
   if (getStoredToken()) {
-    const response = await post("/cart/items", { productId, quantity: 1 });
+    const response = await post("/cart/items", { productId, quantity: qty });
     const cart = normalizeServerCart(response);
     notifyCartChanged();
     return cart;
@@ -89,8 +90,8 @@ export const addToCart = async (product) => {
   const cart = readLocalCart();
   const existingItem = cart.find((item) => getCartItemId(item) === productId);
 
-  if (existingItem) existingItem.quantity += 1;
-  else cart.push({ ...product, id: productId, productId, _id: productId, quantity: 1 });
+  if (existingItem) existingItem.quantity += qty;
+  else cart.push({ ...product, id: productId, productId, _id: productId, quantity: qty });
 
   writeLocalCart(cart);
   notifyCartChanged();

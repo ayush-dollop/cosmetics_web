@@ -26,7 +26,14 @@ const getMyOrders = async (req, res) => {
 };
 
 const getOrderById = async (req, res) => {
-  const order = await orderService.getOrderById(req.params.id, req.user);
+  const isStaff = ["admin", "manager", "inventory", "support"].includes(
+    req.user?.role,
+  );
+  const order = await orderService.getOrderById(
+    req.params.id,
+    req.user.id,
+    isStaff,
+  );
 
   res.status(200).json({
     success: true,
@@ -36,7 +43,7 @@ const getOrderById = async (req, res) => {
 };
 
 const cancelOrder = async (req, res) => {
-  const order = await orderService.cancelOrder(req.params.id, req.user);
+  const order = await orderService.cancelOrder(req.user.id, req.params.id);
 
   recordAuditLog({
     req,

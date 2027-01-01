@@ -73,9 +73,17 @@ const apiLimiter = createRateLimiter({
   message: "API request rate limit exceeded. Please throttle your client requests.",
 });
 
+// Beauty Concierge chat throttling (15 messages per minute per user)
+const chatLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 15,
+  message: "You are sending messages too quickly. Please wait a moment before asking again.",
+});
+
 module.exports = {
   createRateLimiter,
   authLimiter,
   apiLimiter,
+  chatLimiter,
 };
 

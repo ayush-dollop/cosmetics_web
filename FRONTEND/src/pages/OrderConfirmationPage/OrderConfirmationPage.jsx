@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { FiCheck, FiMail, FiInfo, FiMapPin } from "react-icons/fi";
+import { FALLBACK_IMAGE, resolveImage } from "../../utils/resolveImage.js";
 
 const OrderConfirmationPage = () => {
   const navigate = useNavigate();
@@ -14,54 +15,61 @@ const OrderConfirmationPage = () => {
       : (order?.paymentMethod || "COD").toUpperCase();
 
   return (
-    <div className="order-confirmation-page [max-width:850px] [margin:96px_auto_48px] [padding:0_20px_48px]">
-      <div className="order-confirmation-card [background:var(--bg-card)] [border:1px_solid_var(--border-color)] [border-radius:22px] [padding:36px_28px] [box-shadow:0_12px_35px_rgba(0,_0,_0,_0.04)] [text-align:center]">
+    <div className="min-h-screen bg-[#FAF7F2] dark:bg-[#120E0D] text-[#242120] dark:text-[#FAF7F2] pt-8 pb-16 px-4 transition-colors">
+      <div className="max-w-[850px] mx-auto bg-white dark:bg-[#1E1715] border border-[#EDE3D8] dark:border-[#362B27] rounded-3xl p-7 sm:p-10 shadow-sm text-center animate-[fadeInUp_0.45s_ease-out]">
         {/* Success checkmark badge */}
-        <div className="confirmation-badge [width:72px] [height:72px] [display:grid] [place-items:center] [margin:0_auto_16px] [border-radius:50%] [background:linear-gradient(135deg,_#10b981,_#059669)] [color:#fff] [box-shadow:0_8px_20px_rgba(16,_185,_129,_0.3)]">
-          <FiCheck className="text-3xl" />
+        <div className="relative w-18 h-18 grid place-items-center mx-auto mb-5 animate-[fadeInScale_0.45s_ease-out]">
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 rounded-full bg-emerald-500/20 animate-ping"
+            style={{ animationDuration: "2.2s" }}
+          />
+          <span className="relative w-18 h-18 grid place-items-center rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-lg">
+            <FiCheck className="text-3xl stroke-[2.8]" />
+          </span>
         </div>
 
-        <p className="eyebrow [text-transform:uppercase] [letter-spacing:0.12em] [color:#10b981] [font-size:12px] [font-weight:700] [margin:0_0_8px]">
+        <p className="uppercase tracking-[0.16em] text-emerald-600 dark:text-emerald-400 text-xs font-bold mb-2">
           Order Confirmed
         </p>
-        <h1 className="[margin:0_0_12px] [font-size:clamp(1.8rem,_3vw,_2.2rem)] [color:var(--text-primary)] [font-weight:800]">
+        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#3B2926] dark:text-[#FAF7F2] mb-3">
           Thank you for your order!
         </h1>
-        <p className="[margin:0_auto_24px] [max-width:550px] [font-size:14px] [color:var(--text-secondary)]">
+        <p className="mx-auto mb-6 max-w-[550px] text-sm text-[#242120]/70 dark:text-[#D6CCC2]">
           We have received your cosmetics order and are preparing it for delivery.
         </p>
 
         {/* Email status notice */}
         {confirmationEmailSent === true && (
-          <div className="[max-width:550px] [margin:0_auto_24px] [border-radius:12px] [border:1px_solid_#a7f3d0] [background:#ecfdf5] [padding:12px_16px] [font-size:13px] [color:#065f46] [display:flex] [align-items:center] [justify-content:center] [gap:8px]">
+          <div className="max-w-[550px] mx-auto mb-6 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-xs text-emerald-800 dark:text-emerald-300 flex items-center justify-center gap-2">
             <FiMail className="text-base shrink-0" />
             <span>A confirmation email with your order receipt has been sent to your registered email.</span>
           </div>
         )}
         {confirmationEmailSent === false && (
-          <div className="[max-width:550px] [margin:0_auto_24px] [border-radius:12px] [border:1px_solid_#fed7aa] [background:#fff7ed] [padding:12px_16px] [font-size:13px] [color:#9a3412] [display:flex] [align-items:center] [justify-content:center] [gap:8px]">
+          <div className="max-w-[550px] mx-auto mb-6 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-xs text-amber-800 dark:text-amber-300 flex items-center justify-center gap-2">
             <FiInfo className="text-base shrink-0" />
             <span>Your order is confirmed and saved in your account dashboard.</span>
           </div>
         )}
 
         {/* Key order metrics */}
-        <div className="confirmation-summary [display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:16px] [margin-bottom:28px] [&_div]:[background:var(--bg-secondary)] [&_div]:[border:1px_solid_var(--border-color)] [&_div]:[border-radius:14px] [&_div]:[padding:16px] [&_div]:[display:grid] [&_div]:[gap:6px] [&_span]:[color:var(--text-secondary)] [&_span]:[font-size:11px] [&_span]:[text-transform:uppercase] [&_span]:[letter-spacing:0.08em] [@media(max-width:640px)]:[grid-template-columns:1fr]">
-          <div>
-            <span>Order Reference</span>
-            <strong className="[font-size:14px] [color:var(--text-primary)]">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-7 animate-[fadeInUp_0.55s_ease-out]">
+          <div className="bg-[#FAF7F2] dark:bg-[#120E0D] border border-[#EDE3D8] dark:border-[#362B27] rounded-2xl p-4 grid gap-1.5 transition-transform duration-200 hover:-translate-y-0.5">
+            <span className="text-[11px] uppercase tracking-wider text-[#242120]/60 dark:text-[#9E9188]">Order Reference</span>
+            <strong className="text-xs sm:text-sm font-mono text-[#3B2926] dark:text-[#FAF7F2] break-all">
               {order?.orderNumber || order?._id || "-"}
             </strong>
           </div>
-          <div>
-            <span>Payment Method</span>
-            <strong className="[font-size:14px] [color:#10b981]">
+          <div className="bg-[#FAF7F2] dark:bg-[#120E0D] border border-[#EDE3D8] dark:border-[#362B27] rounded-2xl p-4 grid gap-1.5 transition-transform duration-200 hover:-translate-y-0.5">
+            <span className="text-[11px] uppercase tracking-wider text-[#242120]/60 dark:text-[#9E9188]">Payment Method</span>
+            <strong className="text-sm text-emerald-600 dark:text-emerald-400">
               {paymentMethodLabel}
             </strong>
           </div>
-          <div>
-            <span>Total Amount</span>
-            <strong className="[font-size:15px] font-serif [color:#3B2926]">
+          <div className="bg-[#FAF7F2] dark:bg-[#120E0D] border border-[#EDE3D8] dark:border-[#362B27] rounded-2xl p-4 grid gap-1.5 transition-transform duration-200 hover:-translate-y-0.5">
+            <span className="text-[11px] uppercase tracking-wider text-[#242120]/60 dark:text-[#9E9188]">Total Amount</span>
+            <strong className="text-base font-serif text-[#3B2926] dark:text-[#D9A6A0]">
               ₹{Number(order?.total || 0).toFixed(2)}
             </strong>
           </div>
@@ -69,21 +77,21 @@ const OrderConfirmationPage = () => {
 
         {/* Delivery Address Card */}
         {shipping && (
-          <div className="confirmation-address-box [text-align:left] [background:var(--bg-secondary)] [border:1px_solid_var(--border-color)] [border-radius:14px] [padding:20px] [margin-bottom:28px]">
-            <div className="[display:flex] [align-items:center] [gap:8px] [margin-bottom:10px]">
-              <FiMapPin className="text-base text-[#3B2926] shrink-0" />
-              <strong className="[font-size:14px] [text-transform:uppercase] [letter-spacing:0.06em] [color:var(--text-primary)]">
+          <div className="text-left bg-[#FAF7F2] dark:bg-[#120E0D] border border-[#EDE3D8] dark:border-[#362B27] rounded-2xl p-5 mb-7">
+            <div className="flex items-center gap-2 mb-2.5">
+              <FiMapPin className="text-base text-[#3B2926] dark:text-[#D9A6A0] shrink-0" />
+              <strong className="text-xs uppercase tracking-wider text-[#3B2926] dark:text-[#FAF7F2]">
                 Shipping & Delivery Address
               </strong>
             </div>
-            <div className="[display:grid] [gap:4px] [font-size:14px] [color:var(--text-secondary)] [line-height:1.6]">
-              <strong className="[color:var(--text-primary)]">{shipping.fullName}</strong>
+            <div className="grid gap-1 text-sm text-[#242120]/75 dark:text-[#D6CCC2]">
+              <strong className="text-[#3B2926] dark:text-[#FAF7F2]">{shipping.fullName}</strong>
               <span>{shipping.street}</span>
               <span>
                 {shipping.city}, {shipping.state} - {shipping.postalCode} ({shipping.country || "India"})
               </span>
               <span>
-                <strong>Contact Phone:</strong> {shipping.phone}
+                <strong className="text-[#3B2926] dark:text-[#FAF7F2]">Contact Phone:</strong> {shipping.phone}
               </span>
             </div>
           </div>
@@ -91,34 +99,37 @@ const OrderConfirmationPage = () => {
 
         {/* Ordered items brief */}
         {order?.items?.length > 0 && (
-          <div className="confirmation-items [text-align:left] [border:1px_solid_var(--border-color)] [border-radius:14px] [padding:20px] [margin-bottom:28px]">
-            <strong className="[display:block] [font-size:13px] [text-transform:uppercase] [color:var(--text-secondary)] [letter-spacing:0.06em] [margin-bottom:12px]">
+          <div className="text-left border border-[#EDE3D8] dark:border-[#362B27] rounded-2xl p-5 mb-7">
+            <strong className="block text-xs uppercase text-[#242120]/60 dark:text-[#9E9188] tracking-wider mb-3">
               Ordered Items ({order.items.length})
             </strong>
-            <div className="[display:grid] [gap:10px]">
+            <div className="grid gap-2.5">
               {order.items.map((item, idx) => (
                 <div
                   key={idx}
-                  className="[display:flex] [align-items:center] [justify-content:space-between] [gap:12px] [padding:8px_0] [border-bottom:1px_solid_var(--border-color)] last:[border-bottom:none]"
+                  className="flex items-center justify-between gap-3 py-2 border-b border-[#EDE3D8] dark:border-[#362B27] last:border-b-0"
                 >
-                  <div className="[display:flex] [align-items:center] [gap:12px]">
+                  <div className="flex items-center gap-3">
                     {item.image && (
                       <img
-                        src={item.image}
+                        src={resolveImage(item.image)}
                         alt={item.name}
-                        className="[width:44px] [height:44px] [border-radius:8px] [object-fit:cover]"
+                        onError={(e) => {
+                          e.target.src = FALLBACK_IMAGE;
+                        }}
+                        className="w-11 h-11 rounded-lg object-contain bg-[#FAF7F2] dark:bg-[#120E0D]"
                       />
                     )}
                     <div>
-                      <strong className="[display:block] [font-size:13px] [color:var(--text-primary)]">
+                      <strong className="block text-xs text-[#3B2926] dark:text-[#FAF7F2]">
                         {item.name}
                       </strong>
-                      <span className="[font-size:12px] [color:var(--text-secondary)]">
+                      <span className="text-xs text-[#242120]/60 dark:text-[#D6CCC2]">
                         Qty: {item.quantity}
                       </span>
                     </div>
                   </div>
-                  <span className="[font-size:13px] [font-weight:700] [color:var(--text-primary)]">
+                  <span className="text-xs font-bold text-[#3B2926] dark:text-[#FAF7F2]">
                     ₹{Number(item.itemTotal || item.price * item.quantity || 0).toFixed(2)}
                   </span>
                 </div>
@@ -128,11 +139,11 @@ const OrderConfirmationPage = () => {
         )}
 
         {/* Actions */}
-        <div className="confirmation-actions [display:flex] [align-items:center] [justify-content:center] [gap:14px] [flex-wrap:wrap] [@media(max-width:640px)]:[display:grid]">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 animate-[fadeInUp_0.65s_ease-out]">
           {order?._id && (
             <button
               type="button"
-              className="[border:none] [border-radius:999px] [padding:14px_28px] [font-size:13px] [font-weight:700] [text-transform:uppercase] [letter-spacing:0.1em] [cursor:pointer] [background:#3B2926] hover:[background:#242120] [color:#FAF7F2] [box-shadow:0_6px_16px_rgba(59,_41,_38,_0.2)] transition"
+              className="w-full sm:w-auto rounded-full px-7 py-3.5 text-xs font-bold uppercase tracking-wider bg-[#3B2926] dark:bg-[#D9A6A0] hover:opacity-90 hover:-translate-y-0.5 text-[#FAF7F2] dark:text-[#120E0D] shadow-md transition-all active:scale-95"
               onClick={() => navigate(`/orders/${order._id}`)}
             >
               Track / View Order Details
@@ -140,14 +151,14 @@ const OrderConfirmationPage = () => {
           )}
           <button
             type="button"
-            className="[border:1px_solid_var(--border-color)] [border-radius:12px] [padding:14px_22px] [font-size:14px] [font-weight:700] [cursor:pointer] [background:var(--bg-secondary)] [color:var(--text-primary)]"
+            className="w-full sm:w-auto border border-[#EDE3D8] dark:border-[#362B27] rounded-full px-6 py-3.5 text-xs font-bold uppercase tracking-wider bg-[#FAF7F2] dark:bg-[#120E0D] text-[#3B2926] dark:text-[#FAF7F2] hover:border-[#D9A6A0] hover:-translate-y-0.5 transition-all active:scale-95"
             onClick={() => navigate("/orders")}
           >
             All Orders
           </button>
           <button
             type="button"
-            className="[border:1px_solid_var(--border-color)] [border-radius:12px] [padding:14px_22px] [font-size:14px] [font-weight:700] [cursor:pointer] [background:var(--bg-secondary)] [color:var(--text-primary)]"
+            className="w-full sm:w-auto border border-[#EDE3D8] dark:border-[#362B27] rounded-full px-6 py-3.5 text-xs font-bold uppercase tracking-wider bg-[#FAF7F2] dark:bg-[#120E0D] text-[#3B2926] dark:text-[#FAF7F2] hover:border-[#D9A6A0] hover:-translate-y-0.5 transition-all active:scale-95"
             onClick={() => navigate("/products")}
           >
             Continue Shopping

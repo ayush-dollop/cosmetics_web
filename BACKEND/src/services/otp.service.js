@@ -87,15 +87,15 @@ const issueOtp = async ({ user, contact, purpose, channel }) => {
 
   try {
     if (channel === "email") {
-      await sendOtpEmail({
+      return await sendOtpEmail({
         email: contact,
         customerName: user.name,
         otp,
         purpose,
       });
-    } else {
-      await sendSmsOtp(contact, otp);
     }
+    await sendSmsOtp(contact, otp);
+    return { delivered: true };
   } catch (error) {
     await OtpChallenge.deleteOne({ contact, purpose, otpHash });
     throw error;

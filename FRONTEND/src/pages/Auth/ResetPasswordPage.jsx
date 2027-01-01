@@ -12,7 +12,7 @@ export default function ResetPasswordPage() {
   const [identifier, setIdentifier] = useState(
     searchParams.get("identifier") || ""
   );
-  const [otp, setOtp] = useState("");
+  const [otp, setOtp] = useState(searchParams.get("otp") || "");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -80,7 +80,7 @@ export default function ResetPasswordPage() {
       {error && (
         <div
           role="alert"
-          className="mb-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs font-medium text-rose-800"
+          className="mb-6 rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/40 p-4 text-xs font-medium text-rose-800 dark:text-rose-200"
         >
           {error}
         </div>
@@ -91,7 +91,7 @@ export default function ResetPasswordPage() {
         <div>
           <label
             htmlFor="identifier"
-            className="block text-xs font-bold uppercase tracking-wider text-[#3B2926]"
+            className="block text-xs font-bold uppercase tracking-wider text-[#3B2926] dark:text-[#FAF7F2]"
           >
             Email Address or Phone
           </label>
@@ -103,7 +103,7 @@ export default function ResetPasswordPage() {
               onChange={(e) => setIdentifier(e.target.value)}
               placeholder="e.g. name@domain.com"
               disabled={loading}
-              className="h-11 w-full rounded-xl border border-[#EDE3D8] bg-white px-4 text-sm text-[#242120] placeholder-[#242120]/40 outline-none transition focus:border-[#3B2926] focus:ring-2 focus:ring-[#3B2926]/10 disabled:opacity-50"
+              className="h-11 w-full rounded-xl border border-[#EDE3D8] dark:border-[#362B27] bg-white dark:bg-[#120E0D] px-4 text-sm text-[#242120] dark:text-[#FAF7F2] placeholder-[#242120]/40 dark:placeholder-[#9E9188] outline-none transition focus:border-[#3B2926] dark:focus:border-[#D9A6A0] focus:ring-2 focus:ring-[#3B2926]/10 disabled:opacity-50"
             />
           </div>
         </div>
@@ -113,13 +113,13 @@ export default function ResetPasswordPage() {
           <div className="flex items-center justify-between">
             <label
               htmlFor="otp"
-              className="block text-xs font-bold uppercase tracking-wider text-[#3B2926]"
+              className="block text-xs font-bold uppercase tracking-wider text-[#3B2926] dark:text-[#FAF7F2]"
             >
               Verification Code (OTP)
             </label>
             <Link
               to="/forgot-password"
-              className="text-xs text-[#D9A6A0] hover:text-[#3B2926] transition font-medium"
+              className="text-xs text-[#D9A6A0] hover:opacity-80 transition font-medium"
             >
               Resend Code
             </Link>
@@ -133,7 +133,7 @@ export default function ResetPasswordPage() {
               onChange={(e) => setOtp(e.target.value)}
               placeholder="6-Digit Verification Code"
               disabled={loading}
-              className="h-11 w-full rounded-xl border border-[#EDE3D8] bg-white px-4 text-sm font-mono tracking-widest text-[#242120] placeholder-[#242120]/40 outline-none transition focus:border-[#3B2926] focus:ring-2 focus:ring-[#3B2926]/10 disabled:opacity-50"
+              className="h-11 w-full rounded-xl border border-[#EDE3D8] dark:border-[#362B27] bg-white dark:bg-[#120E0D] px-4 text-sm font-mono tracking-widest text-[#242120] dark:text-[#FAF7F2] placeholder-[#242120]/40 dark:placeholder-[#9E9188] outline-none transition focus:border-[#3B2926] dark:focus:border-[#D9A6A0] focus:ring-2 focus:ring-[#3B2926]/10 disabled:opacity-50"
             />
           </div>
         </div>
@@ -142,7 +142,7 @@ export default function ResetPasswordPage() {
         <div>
           <label
             htmlFor="password"
-            className="block text-xs font-bold uppercase tracking-wider text-[#3B2926]"
+            className="block text-xs font-bold uppercase tracking-wider text-[#3B2926] dark:text-[#FAF7F2]"
           >
             New Password
           </label>
@@ -154,13 +154,13 @@ export default function ResetPasswordPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Min 8 characters (upper, lower & number)"
               disabled={loading}
-              className="h-11 w-full rounded-xl border border-[#EDE3D8] bg-white px-4 pr-11 text-sm text-[#242120] placeholder-[#242120]/40 outline-none transition focus:border-[#3B2926] focus:ring-2 focus:ring-[#3B2926]/10 disabled:opacity-50"
+              className="h-11 w-full rounded-xl border border-[#EDE3D8] dark:border-[#362B27] bg-white dark:bg-[#120E0D] px-4 pr-11 text-sm text-[#242120] dark:text-[#FAF7F2] placeholder-[#242120]/40 dark:placeholder-[#9E9188] outline-none transition focus:border-[#3B2926] dark:focus:border-[#D9A6A0] focus:ring-2 focus:ring-[#3B2926]/10 disabled:opacity-50"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#242120]/45 hover:text-[#242120] transition"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#242120]/45 dark:text-[#9E9188] hover:text-[#242120] dark:hover:text-[#FAF7F2] transition"
             >
               {showPassword ? (
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -180,7 +180,7 @@ export default function ResetPasswordPage() {
         <div>
           <label
             htmlFor="confirmPassword"
-            className="block text-xs font-bold uppercase tracking-wider text-[#3B2926]"
+            className="block text-xs font-bold uppercase tracking-wider text-[#3B2926] dark:text-[#FAF7F2]"
           >
             Confirm Password
           </label>
@@ -192,13 +192,13 @@ export default function ResetPasswordPage() {
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Repeat new password"
               disabled={loading}
-              className="h-11 w-full rounded-xl border border-[#EDE3D8] bg-white px-4 pr-11 text-sm text-[#242120] placeholder-[#242120]/40 outline-none transition focus:border-[#3B2926] focus:ring-2 focus:ring-[#3B2926]/10 disabled:opacity-50"
+              className="h-11 w-full rounded-xl border border-[#EDE3D8] dark:border-[#362B27] bg-white dark:bg-[#120E0D] px-4 pr-11 text-sm text-[#242120] dark:text-[#FAF7F2] placeholder-[#242120]/40 dark:placeholder-[#9E9188] outline-none transition focus:border-[#3B2926] dark:focus:border-[#D9A6A0] focus:ring-2 focus:ring-[#3B2926]/10 disabled:opacity-50"
             />
             <button
               type="button"
               onClick={() => setShowConfirmPassword((prev) => !prev)}
               aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#242120]/45 hover:text-[#242120] transition"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#242120]/45 dark:text-[#9E9188] hover:text-[#242120] dark:hover:text-[#FAF7F2] transition"
             >
               {showConfirmPassword ? (
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -217,11 +217,11 @@ export default function ResetPasswordPage() {
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 h-12 w-full rounded-full bg-[#3B2926] text-xs font-bold uppercase tracking-[0.18em] text-[#FAF7F2] shadow-sm transition hover:bg-[#242120] hover:shadow-md active:scale-98 disabled:opacity-50 flex items-center justify-center gap-2"
+          className="mt-2 h-12 w-full rounded-full bg-[#3B2926] dark:bg-[#D9A6A0] text-xs font-bold uppercase tracking-[0.18em] text-[#FAF7F2] dark:text-[#120E0D] shadow-sm transition hover:opacity-95 hover:shadow-md active:scale-98 disabled:opacity-50 flex items-center justify-center gap-2"
         >
           {loading ? (
             <>
-              <svg className="h-4 w-4 animate-spin text-[#FAF7F2]" viewBox="0 0 24 24" fill="none">
+              <svg className="h-4 w-4 animate-spin text-current" viewBox="0 0 24 24" fill="none">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
               </svg>
@@ -233,10 +233,10 @@ export default function ResetPasswordPage() {
         </button>
       </form>
 
-      <div className="mt-6 border-t border-[#EDE3D8] pt-6 text-center text-xs text-[#242120]/75">
+      <div className="mt-6 border-t border-[#EDE3D8] dark:border-[#362B27] pt-6 text-center text-xs text-[#242120]/75 dark:text-[#D6CCC2]">
         <Link
           to="/login"
-          className="inline-flex items-center gap-1.5 font-bold text-[#3B2926] hover:text-[#D9A6A0] transition"
+          className="inline-flex items-center gap-1.5 font-bold text-[#3B2926] dark:text-[#D9A6A0] hover:opacity-80 transition"
         >
           <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
             <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />

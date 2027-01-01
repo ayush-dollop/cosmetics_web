@@ -3,13 +3,14 @@ const chatController = require("../controllers/chat.controller");
 const asyncHandler = require("../middleware/asyncHandler");
 const protect = require("../middleware/auth.middleware");
 const adminOnly = require("../middleware/admin.middleware");
+const { chatLimiter } = require("../middleware/rateLimiter.middleware");
 
 const router = express.Router();
 
 router.use(protect);
 
 // Customer & Admin send message
-router.post("/message", asyncHandler(chatController.sendMessage));
+router.post("/message", chatLimiter, asyncHandler(chatController.sendMessage));
 
 // Customer get own history
 router.get("/my-messages", asyncHandler(chatController.getCustomerMessages));

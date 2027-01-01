@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiTrendingUp, FiCalendar } from "react-icons/fi";
+import { FiTrendingUp } from "react-icons/fi";
 
 const MOCK_7_DAYS = [
   { label: "Mon", fullDate: "27 Oct", revenue: 14200, orders: 12 },

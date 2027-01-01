@@ -26,6 +26,7 @@ const publicUser = (user) => ({
   phone: user.phone || "",
   phoneVerified: Boolean(user.phoneVerified),
   avatar: user.avatar || "",
+  shippingAddress: user.shippingAddress || null,
   role: user.role,
 });
 
@@ -201,13 +202,14 @@ const requestPasswordReset = async (identifier) => {
   );
 
   if (user) {
-    await issueOtp({
+    return await issueOtp({
       user,
       contact,
       purpose: "password_reset",
       channel: isEmail ? "email" : "sms",
     });
   }
+  return null;
 };
 
 const resetPassword = async ({ identifier, otp, password }) => {

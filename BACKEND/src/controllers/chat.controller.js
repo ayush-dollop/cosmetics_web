@@ -1,17 +1,19 @@
 const ChatMessage = require("../models/chatMessage.model");
 const User = require("../models/user.model");
 const AppError = require("../utils/AppError");
+const {
+  generateConciergeReply,
+  sanitizeChatMessage,
+} = require("../services/chatBot.service");
 
 // Send message (used by both Customer & Admin)
 const sendMessage = async (req, res) => {
   const { text, userId } = req.body;
-
-  if (!text || !text.trim()) {
-    throw new AppError("Message text is required", 400);
-  }
+  const cleanText = sanitizeChatMessage(text);
 
   const senderRole = req.user.role === "admin" ? "admin" : "user";
-  let targetUser = req.user._id;
+  const currentUserId = req.user.id || req.user._id;
+  let targetUser = currentUserId;
 
   if (senderRole === "admin") {
     if (!userId) {
@@ -21,10 +23,10 @@ const sendMessage = async (req, res) => {
   }
 
   const message = await ChatMessage.create({
-    sender: req.user._id,
+    sender: currentUserId,
     senderRole,
     conversationUser: targetUser,
-    text: text.trim(),
+    text: cleanText,
     isRead: false,
   });
 
@@ -33,16 +35,42 @@ const sendMessage = async (req, res) => {
     "name email avatar role"
   );
 
+  let botReply = null;
+  if (senderRole === "user") {
+    try {
+      const replyText = await generateConciergeReply({
+        userId: currentUserId,
+        text: cleanText,
+      });
+      const adminUser = await User.findOne({ role: "admin" }).select("_id");
+      const botMessage = await ChatMessage.create({
+        sender: adminUser?._id || currentUserId,
+        senderRole: "admin",
+        conversationUser: targetUser,
+        text: replyText,
+        isRead: true,
+      });
+      botReply = await ChatMessage.findById(botMessage._id).populate(
+        "sender",
+        "name email avatar role"
+      );
+    } catch (botError) {
+      console.warn("Concierge auto-reply skipped:", botError.message);
+    }
+  }
+
   res.status(201).json({
     success: true,
     data: populated,
+    botReply,
   });
 };
 
 // Customer: Get message history for signed-in user
 const getCustomerMessages = async (req, res) => {
+  const currentUserId = req.user.id || req.user._id;
   const messages = await ChatMessage.find({
-    conversationUser: req.user._id,
+    conversationUser: currentUserId,
   })
     .sort({ createdAt: 1 })
     .populate("sender", "name email avatar role");
@@ -50,7 +78,7 @@ const getCustomerMessages = async (req, res) => {
   // Mark admin messages to this user as read
   await ChatMessage.updateMany(
     {
-      conversationUser: req.user._id,
+      conversationUser: currentUserId,
       senderRole: "admin",
       isRead: false,
     },

@@ -94,10 +94,13 @@ const updateAvatar = async (req, res) => {
 };
 
 const requestPasswordReset = async (req, res) => {
-  await authService.requestPasswordReset(req.body?.identifier);
+  const result = await authService.requestPasswordReset(req.body?.identifier);
   res.status(200).json({
     success: true,
     message: "If the account exists, a verification code has been sent.",
+    ...(process.env.NODE_ENV !== "production" && result?.devOtp
+      ? { devOtp: result.devOtp }
+      : {}),
   });
 };
 

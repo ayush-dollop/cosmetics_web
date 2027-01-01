@@ -36,7 +36,7 @@ const ThemeProvider = ({ children }) => {
     if (metaThemeColor) {
       metaThemeColor.setAttribute(
         "content",
-        theme === "dark" ? "#1a1a2e" : "#ffffff"
+        theme === "dark" ? "#120e0d" : "#FAF7F2"
       );
     }
   }, [theme]);

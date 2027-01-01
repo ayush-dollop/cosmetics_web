@@ -81,8 +81,8 @@ export default function AdminLayout() {
           );
           setUnreadChatCount(totalUnread);
         }
-      } catch (err) {
-        // Silently catch polling
+      } catch {
+        // Silently ignore background polling failures
       }
     };
 
