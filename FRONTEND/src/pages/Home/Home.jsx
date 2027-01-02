@@ -7,6 +7,7 @@ import BrandStorySection from "./components/BrandStory/BrandStorySection.jsx";
 import FeaturedCollectionSection from "./components/FeaturedCollection/FeaturedCollectionSection.jsx";
 import CustomerReviewsSection from "./components/CustomerReviews/CustomerReviewsSection.jsx";
 import NewsletterSection from "./components/Newsletter/NewsletterSection.jsx";
+import StudioHighlightSection from "./components/StudioHighlight/StudioHighlightSection.jsx";
 
 export default function Home() {
   return (
@@ -16,6 +17,9 @@ export default function Home() {
 
       {/* Section 4: Shop By Category */}
       <ShopByCategory />
+
+      {/* Studio Services, Artists & Booking Highlight */}
+      <StudioHighlightSection />
 
       {/* Section 5: Best Sellers */}
       <BestSellersSection />

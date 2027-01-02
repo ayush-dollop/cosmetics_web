@@ -23,6 +23,7 @@ import {
 import { useAuth } from "../../context/useAuth";
 import { useTheme } from "../../context/useTheme";
 import { get } from "../../services/api";
+import { useConfirm } from "../../components/common/ConfirmModal/useConfirm";
 
 const navigationSections = [
   {
@@ -41,6 +42,7 @@ const navigationSections = [
   {
     title: "MARKETING & ANALYTICS",
     items: [
+      { name: "Studio & Bookings", to: "/admin/studio", icon: FiLayers },
       { name: "Sales Reports", to: "/admin/reports", icon: FiTrendingUp },
       { name: "Homepage CMS", to: "/admin/banners", icon: FiImage },
     ],
@@ -65,6 +67,7 @@ export default function AdminLayout() {
   const [unreadChatCount, setUnreadChatCount] = useState(0);
   const { user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
+  const confirm = useConfirm();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -98,45 +101,55 @@ export default function AdminLayout() {
     setSidebarOpen(false);
   }, [location.pathname]);
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    const confirmed = await confirm({
+      title: "Sign Out of Admin Portal?",
+      message: "Your active staff session will be closed on this device.",
+      confirmText: "Sign Out",
+      cancelText: "Stay",
+      variant: "logout",
+    });
+    if (!confirmed) return;
+
+    await logout();
     navigate("/login");
   };
 
   const getPageTitle = () => {
     const segment = location.pathname.split("/")[2];
-    switch (segment) {
-      case "products":
-        return "Product Inventory";
-      case "orders":
-        return "Order Management";
-      case "chat":
-        return "Customer Inquiries";
-      case "users":
-        return "User Permissions";
-      default:
-        return "Executive Overview";
-    }
+    const titles = {
+      products: "Products Catalog",
+      orders: "Orders & Returns",
+      inventory: "Inventory Control",
+      coupons: "Coupons & Discounts",
+      reports: "Sales Reports",
+      banners: "Homepage CMS",
+      studio: "Studio & Bookings",
+      chat: "Support Desk",
+      users: "Staff & Users",
+      "audit-logs": "Audit Trail",
+    };
+    return titles[segment] || "Executive Overview";
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex font-sans antialiased transition-colors duration-200">
+    <div className="min-h-screen bg-[#FAF7F2] dark:bg-[#120E0D] text-[#242120] dark:text-[#FAF7F2] flex font-sans antialiased transition-colors duration-200">
       {/* Mobile Backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 md:hidden transition-opacity"
+          className="fixed inset-0 bg-black/50 backdrop-blur-xs z-40 md:hidden transition-opacity"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Enterprise Sidebar */}
       <aside
-        className={`fixed md:sticky top-0 left-0 h-screen w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col z-50 transition-transform duration-300 ease-in-out ${
+        className={`fixed md:sticky top-0 left-0 h-screen w-64 bg-white dark:bg-[#1E1715] border-r border-[#EDE3D8] dark:border-[#362B27] flex flex-col z-50 transition-transform duration-300 ease-in-out ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         }`}
       >
         {/* Brand Header */}
-        <div className="h-16 flex items-center justify-between px-6 border-b border-slate-200 dark:border-slate-800">
+        <div className="h-16 flex items-center justify-between px-6 border-b border-[#EDE3D8] dark:border-[#362B27]">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-[#3B2926] text-[#FAF7F2] flex items-center justify-center font-bold font-serif shadow-xs border border-[#D9A6A0]/30">
               <span className="text-xs tracking-wider">LB</span>
@@ -152,17 +165,17 @@ export default function AdminLayout() {
           </div>
           <button
             onClick={() => setSidebarOpen(false)}
-            className="md:hidden text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white p-1 rounded-md bg-transparent border-none cursor-pointer"
+            className="md:hidden text-[#242120]/60 hover:text-[#3B2926] dark:text-[#D6CCC2] dark:hover:text-white p-1 rounded-md bg-transparent border-none cursor-pointer"
           >
             <FiX className="text-xl" />
           </button>
         </div>
 
-        {/* Navigation Sections */}
-        <nav className="flex-1 px-3 py-5 space-y-6 overflow-y-auto">
+        {/* Navigation Sections (hidden scrollbar) */}
+        <nav className="flex-1 px-3 py-5 space-y-6 overflow-y-auto no-scrollbar">
           {navigationSections.map((section, idx) => (
             <div key={idx} className="space-y-1">
-              <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-[#242120]/55 dark:text-[#9E9188]">
                 {section.title}
               </p>
               {section.items.map((item) => {
@@ -175,10 +188,10 @@ export default function AdminLayout() {
                     to={item.to}
                     end={item.end}
                     className={({ isActive }) =>
-                      `group flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-all duration-150 ${
+                      `group flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 ${
                         isActive
-                          ? "bg-[#FAF7F2] text-[#3B2926] dark:bg-slate-800 dark:text-[#FAF7F2] font-bold border-l-3 border-[#3B2926] dark:border-[#D9A6A0]"
-                          : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200"
+                          ? "bg-[#FAF7F2] text-[#3B2926] dark:bg-[#2B221F] dark:text-[#FAF7F2] font-bold border-l-3 border-[#3B2926] dark:border-[#D9A6A0]"
+                          : "text-[#242120]/70 dark:text-[#D6CCC2] hover:bg-[#FAF7F2]/70 dark:hover:bg-[#2B221F]/60 hover:text-[#3B2926] dark:hover:text-white"
                       }`
                     }
                   >
@@ -197,34 +210,34 @@ export default function AdminLayout() {
             </div>
           ))}
 
-          <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80">
+          <div className="pt-2 border-t border-[#EDE3D8] dark:border-[#362B27]">
             <a
               href="/"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200 transition"
+              className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-[#242120]/70 dark:text-[#D6CCC2] hover:bg-[#FAF7F2] dark:hover:bg-[#2B221F] hover:text-[#3B2926] dark:hover:text-white transition"
             >
               <div className="flex items-center gap-3">
                 <FiExternalLink className="text-base shrink-0" />
                 <span>Visit Storefront</span>
               </div>
-              <FiChevronRight className="text-xs text-slate-400" />
+              <FiChevronRight className="text-xs opacity-60" />
             </a>
           </div>
         </nav>
 
         {/* User Card & Logout */}
-        <div className="p-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60">
+        <div className="p-3.5 border-t border-[#EDE3D8] dark:border-[#362B27] bg-[#FAF7F2]/70 dark:bg-[#120E0D]/70">
           <div className="flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center font-bold text-xs shrink-0 border border-slate-300 dark:border-slate-700">
+              <div className="w-8 h-8 rounded-full bg-[#3B2926] dark:bg-[#D9A6A0] text-[#FAF7F2] dark:text-[#120E0D] flex items-center justify-center font-bold text-xs shrink-0">
                 {user?.name ? user.name[0].toUpperCase() : "A"}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+                <p className="text-xs font-semibold text-[#3B2926] dark:text-[#FAF7F2] truncate">
                   {user?.name || "Administrator"}
                 </p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-[10px] text-[#242120]/60 dark:text-[#9E9188] truncate">
                   {user?.email || "admin@example.com"}
                 </p>
               </div>
@@ -232,7 +245,7 @@ export default function AdminLayout() {
             <button
               onClick={handleLogout}
               title="Sign out of Admin Portal"
-              className="p-1.5 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition"
+              className="p-1.5 rounded-md text-[#242120]/60 dark:text-[#D6CCC2] hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer"
             >
               <FiLogOut className="text-sm" />
             </button>
@@ -241,20 +254,20 @@ export default function AdminLayout() {
       </aside>
 
       {/* Main Container */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+      <div className="flex-1 flex flex-col min-w-0 overflow-x-clip">
         {/* Top Header */}
-        <header className="h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 px-4 sm:px-8 flex items-center justify-between transition-colors">
+        <header className="h-16 bg-white/95 dark:bg-[#1E1715]/95 backdrop-blur-md border-b border-[#EDE3D8] dark:border-[#362B27] sticky top-0 z-30 px-4 sm:px-8 flex items-center justify-between transition-colors">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="md:hidden p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="md:hidden p-2 rounded-lg text-[#3B2926] dark:text-[#FAF7F2] hover:bg-[#FAF7F2] dark:hover:bg-[#2B221F] cursor-pointer"
             >
               <FiMenu className="text-xl" />
             </button>
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex items-center gap-2 text-xs font-medium text-[#242120]/60 dark:text-[#9E9188]">
               <span>Admin</span>
               <FiChevronRight className="text-[10px]" />
-              <span className="font-semibold text-slate-900 dark:text-slate-200">
+              <span className="font-semibold text-[#3B2926] dark:text-[#FAF7F2]">
                 {getPageTitle()}
               </span>
             </div>
@@ -266,12 +279,12 @@ export default function AdminLayout() {
             <button
               onClick={toggleTheme}
               title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-              className="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border border-slate-200 dark:border-slate-700"
+              className="p-2 rounded-xl text-[#3B2926] dark:text-[#D6CCC2] hover:bg-[#FAF7F2] dark:hover:bg-[#2B221F] transition-colors border border-[#EDE3D8] dark:border-[#362B27] cursor-pointer"
             >
               {isDark ? (
-                <FiSun className="text-base text-amber-400" />
+                <FiSun className="text-base text-[#D9A6A0]" />
               ) : (
-                <FiMoon className="text-base text-slate-600" />
+                <FiMoon className="text-base text-[#3B2926]" />
               )}
             </button>
 
@@ -279,11 +292,11 @@ export default function AdminLayout() {
             <NavLink
               to="/admin/chat"
               title="Customer Support Desk"
-              className="relative p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border border-slate-200 dark:border-slate-700"
+              className="relative p-2 rounded-xl text-[#3B2926] dark:text-[#D6CCC2] hover:bg-[#FAF7F2] dark:hover:bg-[#2B221F] transition-colors border border-[#EDE3D8] dark:border-[#362B27]"
             >
               <FiBell className="text-base" />
               {unreadChatCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-rose-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#D9A6A0] text-[#3B2926] text-[9px] font-bold rounded-full flex items-center justify-center">
                   {unreadChatCount}
                 </span>
               )}
@@ -294,7 +307,7 @@ export default function AdminLayout() {
               href="/"
               target="_blank"
               rel="noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#FAF7F2] dark:text-[#120E0D] bg-[#3B2926] dark:bg-[#D9A6A0] hover:opacity-90 transition"
             >
               <FiExternalLink className="text-xs" />
               Live Store

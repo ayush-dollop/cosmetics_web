@@ -24,6 +24,7 @@ export default function ProductDetailsPage() {
   const requestIdRef = useRef(0);
   const [product, setProduct] = useState(null);
   const [selectedImage, setSelectedImage] = useState(0);
+  const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -56,6 +57,7 @@ export default function ProductDetailsPage() {
 
       setProduct(fetchedProduct);
       setSelectedImage(0);
+      setSelectedVariantIdx(0);
       setQuantity(1);
 
       // Check wishlist
@@ -113,23 +115,38 @@ export default function ProductDetailsPage() {
     return sourceImages.length > 0 ? sourceImages : [""];
   }, [product]);
 
-  const discount = useMemo(() => {
-    if (!product?.originalPrice || !product?.price) return 0;
-    if (product.originalPrice <= product.price) return 0;
-    return Math.round(
-      ((product.originalPrice - product.price) / product.originalPrice) * 100,
-    );
-  }, [product]);
+  const variants = useMemo(
+    () => (Array.isArray(product?.variants) ? product.variants : []),
+    [product],
+  );
+  const activeVariant = variants[selectedVariantIdx] || null;
+  const activePrice = Number(activeVariant?.price ?? product?.price ?? 0);
+  const activeStock = Number(activeVariant?.stock ?? product?.stock ?? 0);
 
-  const maxOrderQty = Math.max(1, Math.min(10, Number(product?.stock || 1)));
-  const isAvailable = (product?.stock ?? 0) > 0;
+  const discount = useMemo(() => {
+    if (!product?.originalPrice || !activePrice) return 0;
+    if (product.originalPrice <= activePrice) return 0;
+    return Math.round(
+      ((product.originalPrice - activePrice) / product.originalPrice) * 100,
+    );
+  }, [product, activePrice]);
+
+  const maxOrderQty = Math.max(1, Math.min(10, activeStock || 1));
+  const isAvailable = activeStock > 0;
 
   const handleAddToCart = async () => {
     if (!product || !isAvailable || isAdding) return;
     setIsAdding(true);
     try {
-      await addToCart(product, quantity);
-      toast.success(`${product.name} (×${quantity}) added to your vanity bag.`);
+      const cartItemPayload = activeVariant
+        ? {
+            ...product,
+            price: activePrice,
+            name: `${product.name} (${activeVariant.label})`,
+          }
+        : product;
+      await addToCart(cartItemPayload, quantity);
+      toast.success(`${cartItemPayload.name} (×${quantity}) added to your vanity bag.`);
     } catch (err) {
       toast.error(err.message || "Unable to add this product to bag.");
     } finally {
@@ -140,7 +157,14 @@ export default function ProductDetailsPage() {
   const handleBuyNow = async () => {
     if (!product || !isAvailable) return;
     try {
-      await addToCart(product, quantity);
+      const cartItemPayload = activeVariant
+        ? {
+            ...product,
+            price: activePrice,
+            name: `${product.name} (${activeVariant.label})`,
+          }
+        : product;
+      await addToCart(cartItemPayload, quantity);
       navigate("/cart");
     } catch (err) {
       toast.error(err.message || "Unable to proceed to checkout.");
@@ -377,9 +401,9 @@ export default function ProductDetailsPage() {
             <div className="my-6">
               <div className="flex items-baseline gap-3">
                 <span className="font-serif text-3xl font-semibold text-[#3B2926] dark:text-[#FAF7F2]">
-                  ₹{Number(product.price || 0).toLocaleString("en-IN")}
+                  ₹{activePrice.toLocaleString("en-IN")}
                 </span>
-                {product.originalPrice > product.price && (
+                {product.originalPrice > activePrice && (
                   <del className="text-base text-[#242120]/40 dark:text-[#9E9188] line-through">
                     ₹{Number(product.originalPrice).toLocaleString("en-IN")}
                   </del>
@@ -396,21 +420,73 @@ export default function ProductDetailsPage() {
                 <span className={`w-2 h-2 rounded-full ${isAvailable ? "bg-emerald-500 animate-pulse" : "bg-rose-500"}`} />
                 <span className={isAvailable ? "text-emerald-800 dark:text-emerald-300" : "text-rose-800 dark:text-rose-400"}>
                   {isAvailable
-                    ? `Complimentary delivery on ₹1,499+ • ${product.stock} units ready to ship`
+                    ? `Complimentary delivery on ₹1,499+ • ${activeStock} units ready to ship`
                     : "Temporarily out of stock"}
                 </span>
               </div>
             </div>
 
+            {/* Shade / Size Variants */}
+            {variants.length > 0 && (
+              <div className="mb-6">
+                <p className="text-xs font-bold uppercase tracking-widest text-[#3B2926] dark:text-[#FAF7F2] mb-2.5">
+                  Select Shade / Size: <span className="text-[#D9A6A0]">{activeVariant?.label}</span>
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {variants.map((v, idx) => (
+                    <button
+                      key={v.sku || v.label || idx}
+                      type="button"
+                      onClick={() => {
+                        setSelectedVariantIdx(idx);
+                        setQuantity(1);
+                      }}
+                      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                        selectedVariantIdx === idx
+                          ? "border-[#3B2926] dark:border-[#D9A6A0] bg-[#3B2926] dark:bg-[#D9A6A0] text-[#FAF7F2] dark:text-[#120E0D]"
+                          : "border-[#EDE3D8] dark:border-[#362B27] bg-[#FAF7F2] dark:bg-[#120E0D] text-[#3B2926] dark:text-[#FAF7F2] hover:border-[#D9A6A0]"
+                      }`}
+                    >
+                      {v.colorHex && (
+                        <span
+                          className="h-3 w-3 rounded-full border border-black/15"
+                          style={{ backgroundColor: v.colorHex }}
+                        />
+                      )}
+                      <span>{v.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Description */}
-            <div className="mb-6">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-[#3B2926] dark:text-[#FAF7F2] mb-2">
-                Formulation Story & Ritual
-              </h3>
-              <p className="text-xs text-[#242120]/80 dark:text-[#D6CCC2] leading-relaxed font-light whitespace-pre-line">
-                {product.description ||
-                  "A meticulously balanced cosmetic formulation crafted with clean, bio-compatible botanicals and clinical actives to enhance your natural radiance."}
-              </p>
+            <div className="mb-6 space-y-4">
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-widest text-[#3B2926] dark:text-[#FAF7F2] mb-2">
+                  Formulation Story & Ritual
+                </h3>
+                <p className="text-xs text-[#242120]/80 dark:text-[#D6CCC2] leading-relaxed font-light whitespace-pre-line">
+                  {product.description ||
+                    "A meticulously balanced cosmetic formulation crafted with clean, bio-compatible botanicals and clinical actives to enhance your natural radiance."}
+                </p>
+              </div>
+              {product.ingredients && (
+                <div className="rounded-xl border border-[#EDE3D8] dark:border-[#362B27] bg-[#FAF7F2] dark:bg-[#120E0D] p-3">
+                  <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#3B2926] dark:text-[#D9A6A0] mb-1">
+                    Key Ingredients
+                  </h4>
+                  <p className="text-xs text-[#242120]/75 dark:text-[#D6CCC2]">{product.ingredients}</p>
+                </div>
+              )}
+              {product.usageInstructions && (
+                <div className="rounded-xl border border-[#EDE3D8] dark:border-[#362B27] bg-[#FAF7F2] dark:bg-[#120E0D] p-3">
+                  <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#3B2926] dark:text-[#D9A6A0] mb-1">
+                    How to Apply
+                  </h4>
+                  <p className="text-xs text-[#242120]/75 dark:text-[#D6CCC2]">{product.usageInstructions}</p>
+                </div>
+              )}
             </div>
 
             {/* Quantity Selector */}

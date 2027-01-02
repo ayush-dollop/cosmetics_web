@@ -8,6 +8,10 @@ import {
   FiX,
 } from "react-icons/fi";
 import { get, patch } from "../../services/api";
+import CustomSelect from "../../components/common/CustomSelect/CustomSelect";
+import Pagination from "../../components/common/Pagination/Pagination";
+
+const ORDERS_PER_PAGE = 8;
 
 const STATUS_TABS = [
   "all",
@@ -27,6 +31,7 @@ export default function AdminOrders() {
   const [search, setSearch] = useState("");
   const [updatingId, setUpdatingId] = useState(null);
   const [toastMessage, setToastMessage] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
 
   const fetchOrders = async () => {
     try {
@@ -188,20 +193,26 @@ export default function AdminOrders() {
       </div>
 
       {/* Filters & Status Tabs */}
-      <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+      <div className="p-4 rounded-2xl bg-white dark:bg-[#1E1715] border border-[#EDE3D8] dark:border-[#362B27] shadow-xs space-y-3">
         <div className="relative">
-          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm" />
+          <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#242120]/45 dark:text-[#9E9188] text-sm" />
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
             placeholder="Search by Order reference, customer name, phone, city..."
-            className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-8 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:border-rose-500 transition"
+            className="w-full h-10 bg-[#FAF7F2] dark:bg-[#120E0D] border border-[#EDE3D8] dark:border-[#362B27] rounded-xl pl-10 pr-8 text-xs text-[#242120] dark:text-[#FAF7F2] placeholder-[#242120]/45 dark:placeholder-[#9E9188] focus:outline-hidden focus:border-[#D9A6A0] transition"
           />
           {search && (
             <button
-              onClick={() => setSearch("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs"
+              onClick={() => {
+                setSearch("");
+                setCurrentPage(1);
+              }}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#242120]/45 hover:text-[#3B2926] dark:hover:text-white text-xs cursor-pointer"
             >
               <FiX />
             </button>
@@ -209,7 +220,7 @@ export default function AdminOrders() {
         </div>
 
         {/* Tab Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
           {STATUS_TABS.map((tab) => {
             const count =
               tab === "all"
@@ -219,11 +230,14 @@ export default function AdminOrders() {
             return (
               <button
                 key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                onClick={() => {
+                  setActiveTab(tab);
+                  setCurrentPage(1);
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
                   activeTab === tab
-                    ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
+                    ? "bg-[#3B2926] dark:bg-[#D9A6A0] text-[#FAF7F2] dark:text-[#120E0D] shadow-xs"
+                    : "bg-[#FAF7F2] dark:bg-[#120E0D] border border-[#EDE3D8] dark:border-[#362B27] text-[#3B2926] dark:text-[#D6CCC2] hover:border-[#D9A6A0]"
                 }`}
               >
                 <span>{tab}</span>
@@ -239,6 +253,16 @@ export default function AdminOrders() {
               </button>
             );
           })}
+
+          {Math.ceil(filteredOrders.length / ORDERS_PER_PAGE) > 1 && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={Math.ceil(filteredOrders.length / ORDERS_PER_PAGE)}
+              onPageChange={setCurrentPage}
+              itemsPerPage={ORDERS_PER_PAGE}
+              totalItems={filteredOrders.length}
+            />
+          )}
         </div>
       </div>
 
@@ -260,14 +284,16 @@ export default function AdminOrders() {
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredOrders.map((order) => {
+          {filteredOrders
+            .slice((currentPage - 1) * ORDERS_PER_PAGE, currentPage * ORDERS_PER_PAGE)
+            .map((order) => {
             const isUpdating = updatingId === order._id;
             const statusMeta = getStatusBadge(order.status);
 
             return (
               <div
                 key={order._id}
-                className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden"
+                className="rounded-2xl bg-white dark:bg-[#1E1715] border border-[#EDE3D8] dark:border-[#362B27] shadow-xs"
               >
                 {/* Header Row */}
                 <div className="p-4 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
@@ -294,25 +320,25 @@ export default function AdminOrders() {
 
                   {/* Status Dropdown */}
                   <div className="flex items-center gap-2">
-                    <label className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+                    <label className="text-[11px] text-[#242120]/60 dark:text-[#9E9188] font-medium">
                       Status:
                     </label>
-                    <select
+                    <CustomSelect
+                      ariaLabel="Update Order Status"
                       value={order.status}
-                      disabled={isUpdating}
-                      onChange={(e) =>
-                        handleStatusChange(order._id, e.target.value)
-                      }
-                      className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-slate-200 capitalize focus:outline-hidden focus:border-rose-500 cursor-pointer disabled:opacity-50"
-                    >
-                      <option value="pending">Pending</option>
-                      <option value="confirmed">Confirmed</option>
-                      <option value="shipped">In Transit (Shipped)</option>
-                      <option value="delivered">Delivered</option>
-                      <option value="return_requested">Return Requested</option>
-                      <option value="returned">Returned & Refunded</option>
-                      <option value="cancelled">Cancelled</option>
-                    </select>
+                      onChange={(val) => !isUpdating && handleStatusChange(order._id, val)}
+                      className="w-44"
+                      buttonClassName="h-8 text-[11px]"
+                      options={[
+                        { value: "pending", label: "Pending" },
+                        { value: "confirmed", label: "Confirmed" },
+                        { value: "shipped", label: "In Transit (Shipped)" },
+                        { value: "delivered", label: "Delivered" },
+                        { value: "return_requested", label: "Return Requested" },
+                        { value: "returned", label: "Returned & Refunded" },
+                        { value: "cancelled", label: "Cancelled" },
+                      ]}
+                    />
                   </div>
                 </div>
 
@@ -463,6 +489,16 @@ export default function AdminOrders() {
               </div>
             );
           })}
+
+          {Math.ceil(filteredOrders.length / ORDERS_PER_PAGE) > 1 && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={Math.ceil(filteredOrders.length / ORDERS_PER_PAGE)}
+              onPageChange={setCurrentPage}
+              itemsPerPage={ORDERS_PER_PAGE}
+              totalItems={filteredOrders.length}
+            />
+          )}
         </div>
       )}
     </div>

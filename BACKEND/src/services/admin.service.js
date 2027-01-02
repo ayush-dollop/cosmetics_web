@@ -1,6 +1,7 @@
 const User = require("../models/user.model");
 const Product = require("../models/product.model");
 const Order = require("../models/order.model");
+const Appointment = require("../models/appointment.model");
 const AppError = require("../utils/AppError");
 
 const getAllUsers = async () => {
@@ -12,18 +13,63 @@ const getAllUsers = async () => {
 };
 
 const getDashboardStats = async () => {
-  const [totalUsers, totalProducts, lowStockProducts, orders] = await Promise.all([
-    User.countDocuments({ role: "user" }),
-    Product.countDocuments(),
-    Product.find({ stock: { $lte: 5 } }).select("name brand stock price category image").limit(8),
-    Order.find().sort({ createdAt: -1 }).populate("user", "name email avatar"),
-  ]);
+  const [totalUsers, totalProducts, lowStockProducts, orders, pendingAppointments, totalAppointments, allProducts] =
+    await Promise.all([
+      User.countDocuments({ role: "user" }),
+      Product.countDocuments(),
+      Product.find({ stock: { $lte: 5 } }).select("name brand stock price category image").limit(8),
+      Order.find().sort({ createdAt: -1 }).populate("user", "name email avatar"),
+      Appointment.countDocuments({ status: "pending" }),
+      Appointment.countDocuments(),
+      Product.find().select("_id category").lean(),
+    ]);
 
   const totalOrders = orders.length;
   const pendingOrders = orders.filter((o) => o.status === "pending").length;
-  const totalRevenue = orders
-    .filter((o) => o.status !== "cancelled")
-    .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+  const pendingReturns = orders.filter((o) => o.status === "return_requested").length;
+  const nonCancelledOrders = orders.filter((o) => o.status !== "cancelled");
+  const totalRevenue = nonCancelledOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  const chartOrders = orders
+    .filter((o) => new Date(o.createdAt) >= thirtyDaysAgo)
+    .map((o) => ({
+      _id: o._id,
+      createdAt: o.createdAt,
+      total: Number(o.total) || 0,
+      status: o.status,
+    }));
+
+  // Compute live category breakdown from non-cancelled order items
+  const productCategoryMap = new Map(
+    allProducts.map((p) => [String(p._id), p.category || "Beauty"])
+  );
+  const categoryStats = new Map();
+  let totalCategoryRevenue = 0;
+
+  for (const order of nonCancelledOrders) {
+    const seenCategoriesInOrder = new Set();
+    for (const item of order.items || []) {
+      const cat = productCategoryMap.get(String(item.product)) || "Other";
+      const itemRev = Number(item.itemTotal) || (Number(item.price) || 0) * (Number(item.quantity) || 1);
+      totalCategoryRevenue += itemRev;
+      const entry = categoryStats.get(cat) || { name: cat, orders: 0, revenue: 0 };
+      entry.revenue += itemRev;
+      if (!seenCategoriesInOrder.has(cat)) {
+        entry.orders += 1;
+        seenCategoriesInOrder.add(cat);
+      }
+      categoryStats.set(cat, entry);
+    }
+  }
+
+  const categoryBreakdown = Array.from(categoryStats.values())
+    .sort((a, b) => b.revenue - a.revenue)
+    .slice(0, 5)
+    .map((c) => ({
+      ...c,
+      share: totalCategoryRevenue > 0 ? Math.round((c.revenue / totalCategoryRevenue) * 100) : 0,
+    }));
 
   const recentOrders = orders.slice(0, 6);
 
@@ -31,10 +77,15 @@ const getDashboardStats = async () => {
     totalRevenue,
     totalOrders,
     pendingOrders,
+    pendingReturns,
+    pendingAppointments,
+    totalAppointments,
     totalProducts,
     lowStockCount: lowStockProducts.length,
     totalUsers,
     recentOrders,
+    chartOrders,
+    categoryBreakdown,
     lowStockProducts,
   };
 };

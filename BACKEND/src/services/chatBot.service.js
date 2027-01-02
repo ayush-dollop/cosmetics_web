@@ -143,11 +143,13 @@ const buildStoreContext = async (userId) => {
       .limit(6)
       .select("code discountType discountValue minOrderAmount maxDiscountAmount")
       .lean(),
-    Order.find({ user: userId })
-      .sort({ createdAt: -1 })
-      .limit(3)
-      .select("orderNumber status total paymentMethod createdAt")
-      .lean(),
+    userId
+      ? Order.find({ user: userId })
+          .sort({ createdAt: -1 })
+          .limit(3)
+          .select("orderNumber status total paymentMethod createdAt")
+          .lean()
+      : Promise.resolve([]),
   ]);
 
   const catalogLines = products
@@ -202,25 +204,31 @@ const callGroqApi = async ({ systemPrompt, historyMessages, userMessage }) => {
         : "openai/gpt-oss-20b");
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
+  const timeout = setTimeout(() => controller.abort(), 12000);
 
   try {
+    const payload = {
+      model,
+      temperature: 0.4,
+      max_tokens: 800,
+      messages: [
+        { role: "system", content: systemPrompt },
+        ...historyMessages,
+        { role: "user", content: userMessage },
+      ],
+    };
+
+    if (model.includes("gpt-oss")) {
+      payload.reasoning_effort = "low";
+    }
+
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
       },
-      body: JSON.stringify({
-        model,
-        temperature: 0.4,
-        max_tokens: 350,
-        messages: [
-          { role: "system", content: systemPrompt },
-          ...historyMessages,
-          { role: "user", content: userMessage },
-        ],
-      }),
+      body: JSON.stringify(payload),
       signal: controller.signal,
     });
 
@@ -259,11 +267,13 @@ const generateConciergeReply = async ({ userId, text }) => {
     const [{ catalogLines, couponLines, orderLines }, recentDocs] =
       await Promise.all([
         buildStoreContext(userId),
-        ChatMessage.find({ conversationUser: userId })
-          .sort({ createdAt: -1 })
-          .limit(6)
-          .select("senderRole text")
-          .lean(),
+        userId
+          ? ChatMessage.find({ conversationUser: userId })
+              .sort({ createdAt: -1 })
+              .limit(6)
+              .select("senderRole text")
+              .lean()
+          : Promise.resolve([]),
       ]);
 
     const historyMessages = recentDocs

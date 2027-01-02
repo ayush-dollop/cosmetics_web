@@ -7,6 +7,8 @@ import {
   FiCheckCircle,
 } from "react-icons/fi";
 import { get, post, del } from "../../services/api";
+import CustomSelect from "../../components/common/CustomSelect/CustomSelect";
+import { useConfirm } from "../../components/common/ConfirmModal/useConfirm";
 
 const getDefaultCouponExpiry = () =>
   new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -16,6 +18,7 @@ export default function AdminCoupons() {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
+  const confirm = useConfirm();
 
   // New Coupon Form State
   const [code, setCode] = useState("");
@@ -72,7 +75,13 @@ export default function AdminCoupons() {
   };
 
   const handleDeleteCoupon = async (id, couponCode) => {
-    if (!window.confirm(`Delete coupon ${couponCode}? This cannot be undone.`)) return;
+    const confirmed = await confirm({
+      title: "Delete Coupon?",
+      message: `Permanently delete coupon ${couponCode}? Customers will no longer be able to apply it.`,
+      confirmText: "Delete Coupon",
+      variant: "danger",
+    });
+    if (!confirmed) return;
 
     try {
       await del(`/coupons/admin/${id}`);
@@ -272,14 +281,15 @@ export default function AdminCoupons() {
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Discount Type
                   </label>
-                  <select
+                  <CustomSelect
+                    ariaLabel="Select Discount Type"
                     value={discountType}
-                    onChange={(e) => setDiscountType(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none"
-                  >
-                    <option value="percentage">Percentage (%)</option>
-                    <option value="fixed">Flat Amount (₹)</option>
-                  </select>
+                    onChange={setDiscountType}
+                    options={[
+                      { value: "percentage", label: "Percentage (%)" },
+                      { value: "fixed", label: "Flat Amount (₹)" },
+                    ]}
+                  />
                 </div>
 
                 <div>

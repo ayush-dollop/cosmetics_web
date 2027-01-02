@@ -8,6 +8,7 @@ import {
   FiMapPin,
   FiZap,
   FiPhone,
+  FiCalendar,
 } from "react-icons/fi";
 import { get, getAssetUrl } from "../../services/api.js";
 import { useAuth } from "../../context/useAuth.js";
@@ -17,18 +18,24 @@ const CustomerDashboard = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
+  const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
 
-    get("/orders/my-orders")
-      .then((response) => {
-        if (active) setOrders(response?.data || []);
-      })
-      .catch((fetchError) => {
-        if (active) setError(fetchError.message || "Unable to load your orders.");
+    Promise.allSettled([get("/orders/my-orders"), get("/appointments/my")])
+      .then(([ordersRes, apptRes]) => {
+        if (!active) return;
+        if (ordersRes.status === "fulfilled") {
+          setOrders(ordersRes.value?.data || []);
+        } else {
+          setError(ordersRes.reason?.message || "Unable to load your orders.");
+        }
+        if (apptRes.status === "fulfilled") {
+          setAppointments(apptRes.value?.data || []);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -40,6 +47,9 @@ const CustomerDashboard = () => {
   }, []);
 
   const recentOrders = orders.slice(0, 3);
+  const upcomingAppointments = appointments
+    .filter((a) => !["cancelled", "completed", "no_show"].includes(a.status))
+    .slice(0, 3);
   const shipping = user?.shippingAddress;
   const avatarUrl = user?.avatar ? getAssetUrl(user.avatar) : "";
 
@@ -252,6 +262,87 @@ const CustomerDashboard = () => {
               </Link>
             </div>
           </div>
+        </section>
+
+        {/* Upcoming Studio Appointments */}
+        <section className="p-6 sm:p-7 border border-[#EDE3D8] dark:border-[#362B27] rounded-3xl bg-white dark:bg-[#1E1715] shadow-xs">
+          <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
+            <div>
+              <p className="m-0 mb-0.5 text-[#D9A6A0] text-[10px] font-bold tracking-[0.24em] uppercase">
+                Studio Atelier
+              </p>
+              <h2 className="m-0 font-serif text-xl sm:text-2xl font-semibold text-[#3B2926] dark:text-[#FAF7F2]">
+                Upcoming Studio Appointments
+              </h2>
+            </div>
+            <div className="flex items-center gap-3">
+              <Link
+                to="/book"
+                className="px-4 py-1.5 rounded-full bg-[#3B2926] dark:bg-[#D9A6A0] text-[#FAF7F2] dark:text-[#120E0D] text-[11px] font-bold uppercase tracking-wider hover:opacity-90"
+              >
+                Book Session
+              </Link>
+              <Link
+                to="/appointments"
+                className="text-xs font-bold uppercase tracking-wider text-[#D9A6A0] hover:underline"
+              >
+                All bookings →
+              </Link>
+            </div>
+          </div>
+
+          {loading ? (
+            <p className="py-6 text-center text-xs text-[#242120]/60 dark:text-[#D6CCC2]">
+              Loading your studio bookings...
+            </p>
+          ) : upcomingAppointments.length === 0 ? (
+            <div className="py-8 px-5 text-center border border-dashed border-[#EDE3D8] dark:border-[#362B27] rounded-2xl bg-[#FAF7F2] dark:bg-[#120E0D]">
+              <FiCalendar className="mx-auto text-2xl text-[#D9A6A0] mb-2" />
+              <h3 className="m-0 mb-1 font-serif text-base text-[#3B2926] dark:text-[#FAF7F2]">
+                No upcoming studio sessions
+              </h3>
+              <p className="m-0 mb-4 text-xs text-[#242120]/70 dark:text-[#D6CCC2]">
+                Reserve a bridal, editorial, or skin-prep consultation with our artists.
+              </p>
+              <Link
+                to="/book"
+                className="inline-flex items-center justify-center px-5 py-2 rounded-full border border-[#3B2926] dark:border-[#D9A6A0] text-[#3B2926] dark:text-[#D9A6A0] text-xs font-bold uppercase tracking-wider hover:bg-[#3B2926] hover:text-white dark:hover:bg-[#D9A6A0] dark:hover:text-[#120E0D] transition"
+              >
+                Explore Services &amp; Book
+              </Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {upcomingAppointments.map((appt) => (
+                <div
+                  key={appt._id}
+                  onClick={() => navigate("/appointments")}
+                  className="p-4 rounded-2xl border border-[#EDE3D8] dark:border-[#362B27] bg-[#FAF7F2] dark:bg-[#120E0D] hover:border-[#D9A6A0] transition cursor-pointer flex flex-col justify-between gap-2"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span className="font-mono text-[10px] font-bold text-[#D9A6A0]">
+                        {appt.bookingRef}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-white dark:bg-[#1E1715] border border-[#EDE3D8] dark:border-[#362B27] text-[#3B2926] dark:text-[#FAF7F2]">
+                        {appt.status}
+                      </span>
+                    </div>
+                    <h4 className="font-serif text-base font-semibold text-[#3B2926] dark:text-[#FAF7F2] truncate">
+                      {appt.serviceSnapshot?.name || appt.service?.name || "Makeup Session"}
+                    </h4>
+                    <p className="text-xs text-[#242120]/70 dark:text-[#D6CCC2] truncate mt-0.5">
+                      Artist: {appt.artist?.name || "Studio Artist"}
+                    </p>
+                  </div>
+                  <div className="pt-2 border-t border-[#EDE3D8] dark:border-[#362B27] flex items-center justify-between text-[11px] font-semibold text-[#3B2926] dark:text-[#D9A6A0]">
+                    <span>{appt.appointmentDate}</span>
+                    <span>{appt.timeSlot}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Recent Orders List */}

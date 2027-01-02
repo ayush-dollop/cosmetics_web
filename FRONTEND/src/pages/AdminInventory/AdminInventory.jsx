@@ -7,6 +7,10 @@ import {
   FiSearch,
 } from "react-icons/fi";
 import { get, post } from "../../services/api";
+import CustomSelect from "../../components/common/CustomSelect/CustomSelect";
+import Pagination from "../../components/common/Pagination/Pagination";
+
+const ITEMS_PER_PAGE = 10;
 
 export default function AdminInventory() {
   const [items, setItems] = useState([]);
@@ -14,6 +18,7 @@ export default function AdminInventory() {
   const [, setError] = useState("");
   const [search, setSearch] = useState("");
   const [toastMessage, setToastMessage] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
 
   // Adjustment Modal State
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -145,18 +150,21 @@ export default function AdminInventory() {
 
       {/* Search Input */}
       <div className="relative max-w-md">
-        <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+        <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#242120]/45 dark:text-[#9E9188]" />
         <input
           type="text"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setCurrentPage(1);
+          }}
           placeholder="Search by SKU, product name, or brand..."
-          className="w-full pl-9 pr-4 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white transition"
+          className="w-full h-10 pl-10 pr-4 text-xs rounded-xl border border-[#EDE3D8] dark:border-[#362B27] bg-white dark:bg-[#1E1715] text-[#242120] dark:text-[#FAF7F2] placeholder-[#242120]/45 dark:placeholder-[#9E9188] focus:outline-none focus:border-[#D9A6A0] transition"
         />
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
+      <div className="rounded-2xl border border-[#EDE3D8] dark:border-[#362B27] bg-white dark:bg-[#1E1715] overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
@@ -184,7 +192,9 @@ export default function AdminInventory() {
                   </td>
                 </tr>
               ) : (
-                filteredItems.map((item) => {
+                filteredItems
+                  .slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
+                  .map((item) => {
                   const isLow = (item.availableStock || 0) <= (item.lowStockThreshold || 5);
                   return (
                     <tr
@@ -259,6 +269,16 @@ export default function AdminInventory() {
         </div>
       </div>
 
+      {!loading && Math.ceil(filteredItems.length / ITEMS_PER_PAGE) > 1 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={Math.ceil(filteredItems.length / ITEMS_PER_PAGE)}
+          onPageChange={setCurrentPage}
+          itemsPerPage={ITEMS_PER_PAGE}
+          totalItems={filteredItems.length}
+        />
+      )}
+
       {/* Stock Adjustment Modal */}
       {selectedProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
@@ -278,15 +298,16 @@ export default function AdminInventory() {
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Movement Type
                 </label>
-                <select
+                <CustomSelect
+                  ariaLabel="Select Movement Type"
                   value={adjustType}
-                  onChange={(e) => setAdjustType(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none"
-                >
-                  <option value="restock">Restock (+ Add Quantity)</option>
-                  <option value="adjustment">Manual Correction (Override / Adjust)</option>
-                  <option value="damaged">Damaged / Expired (- Remove Quantity)</option>
-                </select>
+                  onChange={setAdjustType}
+                  options={[
+                    { value: "restock", label: "Restock (+ Add Quantity)" },
+                    { value: "adjustment", label: "Manual Correction (Override / Adjust)" },
+                    { value: "damaged", label: "Damaged / Expired (- Remove Quantity)" },
+                  ]}
+                />
               </div>
 
               <div>

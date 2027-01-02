@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { FiGrid, FiShoppingBag, FiHeart, FiUser } from "react-icons/fi";
+import { FiCalendar, FiGrid, FiShoppingBag, FiHeart, FiUser } from "react-icons/fi";
 
 export default function CustomerAccountNav() {
   const location = useLocation();
@@ -8,6 +8,7 @@ export default function CustomerAccountNav() {
   const links = [
     { label: "Vanity Dashboard", path: "/dashboard", Icon: FiGrid },
     { label: "My Orders", path: "/orders", Icon: FiShoppingBag },
+    { label: "Appointments", path: "/appointments", Icon: FiCalendar },
     { label: "Wishlist", path: "/wishlist", Icon: FiHeart },
     { label: "Profile & Security", path: "/profile", Icon: FiUser },
   ];

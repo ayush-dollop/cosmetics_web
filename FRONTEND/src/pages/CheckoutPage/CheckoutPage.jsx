@@ -13,7 +13,8 @@ import {
 } from "react-icons/fi";
 import AnimatedOrderButton from "../../components/common/OrderButton/AnimatedOrderButton.jsx";
 import { useAuth } from "../../context/useAuth.js";
-import { post } from "../../services/api";
+// TODO: Uncomment when integrating Razorpay gateway:
+// import { post } from "../../services/api";
 import orderService from "../../services/orderService.js";
 import couponService from "../../services/couponService.js";
 import { clearCart, getCart } from "../../services/cartService.js";
@@ -335,12 +336,18 @@ const CheckoutPage = () => {
         orderService.createOrder(payload, idempotencyKeyRef.current),
         minAnimPromise,
       ]);
-      let order = response?.data || response;
+      const order = response?.data || response;
 
       if (saveAddress && user) {
         updateUser({ ...user, shippingAddress: shippingPayload });
       }
 
+      /*
+       * TODO: Online Payment Gateway (Razorpay) integration — commented until Razorpay keys are configured.
+       * Step 1: Create Razorpay order via POST /payments/create-order
+       * Step 2: Open window.Razorpay checkout popup
+       * Step 3: In handler, call POST /payments/verify with razorpay_payment_id, razorpay_order_id & razorpay_signature
+       *
       if (paymentMethod === "online" && order?._id) {
         try {
           await post("/payments/verify", {
@@ -352,6 +359,7 @@ const CheckoutPage = () => {
           console.warn("Online payment verification notice:", payErr.message);
         }
       }
+      */
 
       sessionStorage.removeItem("checkoutCouponCode");
       try {
@@ -661,7 +669,7 @@ const CheckoutPage = () => {
                     </div>
                   </label>
 
-                  {/* Online Payment option */}
+                  {/* Online Payment option — commented until Razorpay keys & popup are integrated
                   <label
                     className={`group flex items-start gap-3.5 p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 ${
                       paymentMethod === "online"
@@ -703,6 +711,7 @@ const CheckoutPage = () => {
                       </p>
                     </div>
                   </label>
+                  */}
                 </div>
 
                 {/* Trust Badges */}

@@ -54,8 +54,27 @@ const userSchema = new mongoose.Schema(
 
     role: {
       type: String,
-      enum: ["user", "admin", "manager", "inventory", "support"],
+      enum: [
+        "user",
+        "artist",
+        "support",
+        "inventory",
+        "order_manager",
+        "manager",
+        "admin",
+        "super_admin",
+      ],
       default: "user",
+    },
+
+    permissions: {
+      type: [String],
+      default: [],
+    },
+
+    isActive: {
+      type: Boolean,
+      default: true,
     },
 
     tokenVersion: {

@@ -5,6 +5,7 @@ import { get, patch } from "../../services/api";
 import orderService from "../../services/orderService.js";
 import { useAuth } from "../../context/useAuth.js";
 import { useToast } from "../../components/common/Toast/useToast.js";
+import { useConfirm } from "../../components/common/ConfirmModal/useConfirm.js";
 import { FALLBACK_IMAGE, resolveImage } from "../../utils/resolveImage.js";
 
 const ORDER_STEPS = ["pending", "confirmed", "shipped", "delivered"];
@@ -14,6 +15,7 @@ const OrderDetailsPage = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
   const toast = useToast();
+  const confirm = useConfirm();
 
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -47,9 +49,14 @@ const OrderDetailsPage = () => {
   }, [fetchOrder, isAuthenticated, navigate]);
 
   const handleCancelOrder = async () => {
-    if (!window.confirm("Are you sure you want to cancel this order? This action cannot be undone.")) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: "Cancel This Order?",
+      message: "Are you sure you want to cancel this order? This action cannot be undone.",
+      confirmText: "Cancel Order",
+      cancelText: "Keep Order",
+      variant: "danger",
+    });
+    if (!confirmed) return;
 
     try {
       setCanceling(true);

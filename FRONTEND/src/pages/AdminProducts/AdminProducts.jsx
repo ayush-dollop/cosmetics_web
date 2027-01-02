@@ -12,16 +12,24 @@ import {
 } from "react-icons/fi";
 import { get, del, postForm, putForm } from "../../services/api";
 import { resolveImage } from "../../utils/resolveImage";
+import CustomSelect from "../../components/common/CustomSelect/CustomSelect";
+import Pagination from "../../components/common/Pagination/Pagination";
+import { useConfirm } from "../../components/common/ConfirmModal/useConfirm";
+
+const ITEMS_PER_PAGE = 10;
 
 const emptyForm = {
   name: "",
   brand: "",
   description: "",
+  ingredients: "",
+  usageInstructions: "",
   price: "",
   originalPrice: "",
   category: "",
   stock: "",
   rating: "4.5",
+  variants: [],
 };
 
 const CATEGORIES = [
@@ -41,6 +49,7 @@ export default function AdminProducts() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [stockFilter, setStockFilter] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
 
   // Drawer / Modal state
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -51,6 +60,7 @@ export default function AdminProducts() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
   const [toastMessage, setToastMessage] = useState("");
+  const confirm = useConfirm();
 
   const fetchProducts = async () => {
     try {
@@ -103,11 +113,22 @@ export default function AdminProducts() {
       name: product.name || "",
       brand: product.brand || "",
       description: product.description || "",
+      ingredients: product.ingredients || "",
+      usageInstructions: product.usageInstructions || "",
       price: product.price || "",
       originalPrice: product.originalPrice || "",
       category: product.category || "",
       stock: product.stock ?? "",
       rating: product.rating ?? "4.5",
+      variants: Array.isArray(product.variants)
+        ? product.variants.map((v) => ({
+            label: v.label || "",
+            colorHex: v.colorHex || "#D9A6A0",
+            price: v.price ?? "",
+            stock: v.stock ?? "",
+            sku: v.sku || "",
+          }))
+        : [],
     });
     setSelectedFile(null);
     setFilePreview(product.image ? resolveImage(product.image) : "");
@@ -141,10 +162,22 @@ export default function AdminProducts() {
       setSubmitting(true);
       const payload = new FormData();
       Object.entries(form).forEach(([key, value]) => {
+        if (key === "variants") return;
         if (value !== "" && value !== null && value !== undefined) {
           payload.append(key, value);
         }
       });
+
+      const cleanVariants = (form.variants || [])
+        .filter((v) => String(v.label || "").trim().length > 0)
+        .map((v) => ({
+          label: String(v.label).trim(),
+          colorHex: v.colorHex || "#D9A6A0",
+          ...(v.price !== "" && v.price !== undefined ? { price: Number(v.price) } : {}),
+          ...(v.stock !== "" && v.stock !== undefined ? { stock: Number(v.stock) } : {}),
+          ...(v.sku ? { sku: String(v.sku).trim() } : {}),
+        }));
+      payload.append("variants", JSON.stringify(cleanVariants));
 
       if (selectedFile) {
         payload.append("image", selectedFile);
@@ -168,9 +201,13 @@ export default function AdminProducts() {
   };
 
   const handleDelete = async (id, name) => {
-    if (!window.confirm(`Permanently remove "${name}" from store catalog?`)) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: "Delete Product?",
+      message: `Permanently remove "${name}" from the store catalog? This action cannot be undone.`,
+      confirmText: "Delete Product",
+      variant: "danger",
+    });
+    if (!confirmed) return;
 
     try {
       await del(`/products/${id}`);
@@ -243,22 +280,28 @@ export default function AdminProducts() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+      <div className="p-4 rounded-2xl bg-white dark:bg-[#1E1715] border border-[#EDE3D8] dark:border-[#362B27] shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row gap-3">
           {/* Search */}
           <div className="relative flex-1">
-            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm" />
+            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#242120]/45 dark:text-[#9E9188] text-sm" />
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Search by shade name, brand, formula..."
-              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-8 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:border-rose-500 transition"
+              className="w-full h-10 bg-[#FAF7F2] dark:bg-[#120E0D] border border-[#EDE3D8] dark:border-[#362B27] rounded-xl pl-10 pr-8 text-xs text-[#242120] dark:text-[#FAF7F2] placeholder-[#242120]/45 dark:placeholder-[#9E9188] focus:outline-hidden focus:border-[#D9A6A0] transition"
             />
             {search && (
               <button
-                onClick={() => setSearch("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs"
+                onClick={() => {
+                  setSearch("");
+                  setCurrentPage(1);
+                }}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#242120]/45 hover:text-[#3B2926] dark:hover:text-white text-xs cursor-pointer"
               >
                 <FiX />
               </button>
@@ -267,17 +310,22 @@ export default function AdminProducts() {
 
           {/* Stock Filter Dropdown */}
           <div className="flex items-center gap-2">
-            <FiFilter className="text-slate-400 text-xs" />
-            <select
+            <FiFilter className="text-[#D9A6A0] text-xs shrink-0" />
+            <CustomSelect
+              ariaLabel="Filter Inventory State"
               value={stockFilter}
-              onChange={(e) => setStockFilter(e.target.value)}
-              className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-700 dark:text-slate-300 focus:outline-hidden focus:border-rose-500"
-            >
-              <option value="all">All Inventory States</option>
-              <option value="in">In Stock (&gt; 5)</option>
-              <option value="low">Low Stock (1-5)</option>
-              <option value="out">Depleted (0)</option>
-            </select>
+              onChange={(val) => {
+                setStockFilter(val);
+                setCurrentPage(1);
+              }}
+              className="w-48"
+              options={[
+                { value: "all", label: "All Inventory States" },
+                { value: "in", label: "In Stock (> 5)" },
+                { value: "low", label: "Low Stock (1-5)" },
+                { value: "out", label: "Depleted (0)" },
+              ]}
+            />
 
             {hasActiveFilters && (
               <button
@@ -285,8 +333,9 @@ export default function AdminProducts() {
                   setSearch("");
                   setSelectedCategory("All");
                   setStockFilter("all");
+                  setCurrentPage(1);
                 }}
-                className="text-xs text-rose-600 dark:text-rose-400 hover:underline px-2 py-1 font-medium"
+                className="text-xs text-[#D9A6A0] hover:underline px-2 py-1 font-bold cursor-pointer"
               >
                 Reset
               </button>
@@ -295,15 +344,18 @@ export default function AdminProducts() {
         </div>
 
         {/* Category Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all ${
+              onClick={() => {
+                setSelectedCategory(cat);
+                setCurrentPage(1);
+              }}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 selectedCategory === cat
-                  ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
+                  ? "bg-[#3B2926] dark:bg-[#D9A6A0] text-[#FAF7F2] dark:text-[#120E0D] shadow-xs"
+                  : "bg-[#FAF7F2] dark:bg-[#120E0D] border border-[#EDE3D8] dark:border-[#362B27] text-[#3B2926] dark:text-[#D6CCC2] hover:border-[#D9A6A0]"
               }`}
             >
               {cat}
@@ -313,7 +365,7 @@ export default function AdminProducts() {
       </div>
 
       {/* Catalog Table */}
-      <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+      <div className="rounded-2xl bg-white dark:bg-[#1E1715] border border-[#EDE3D8] dark:border-[#362B27] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
@@ -341,7 +393,9 @@ export default function AdminProducts() {
                   </td>
                 </tr>
               ) : (
-                filteredProducts.map((p) => {
+                filteredProducts
+                  .slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
+                  .map((p) => {
                   const imgUrl = p.image?.startsWith("http")
                     ? p.image
                     : `http://localhost:5000${p.image || ""}`;
@@ -455,6 +509,16 @@ export default function AdminProducts() {
           </table>
         </div>
       </div>
+
+      {!loading && Math.ceil(filteredProducts.length / ITEMS_PER_PAGE) > 1 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={Math.ceil(filteredProducts.length / ITEMS_PER_PAGE)}
+          onPageChange={setCurrentPage}
+          itemsPerPage={ITEMS_PER_PAGE}
+          totalItems={filteredProducts.length}
+        />
+      )}
 
       {/* Slide-over Drawer for Add & Edit SKU */}
       {isDrawerOpen && (
@@ -674,7 +738,7 @@ export default function AdminProducts() {
 
                 <div>
                   <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Formula & Benefit Description
+                    Formula &amp; Benefit Description
                   </label>
                   <textarea
                     rows="3"
@@ -685,6 +749,134 @@ export default function AdminProducts() {
                     }
                     className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-100 focus:outline-hidden focus:border-rose-500"
                   />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Key Ingredients
+                    </label>
+                    <textarea
+                      rows="2"
+                      placeholder="e.g. Hyaluronic Acid, Vitamin E, Squalane..."
+                      value={form.ingredients}
+                      onChange={(e) =>
+                        setForm({ ...form, ingredients: e.target.value })
+                      }
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-100 focus:outline-hidden focus:border-rose-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Ritual / Usage Instructions
+                    </label>
+                    <textarea
+                      rows="2"
+                      placeholder="e.g. Apply 2-3 drops onto cleansed skin morning & night..."
+                      value={form.usageInstructions}
+                      onChange={(e) =>
+                        setForm({ ...form, usageInstructions: e.target.value })
+                      }
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-100 focus:outline-hidden focus:border-rose-500"
+                    />
+                  </div>
+                </div>
+
+                {/* Shade / Size Variants */}
+                <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      4. Shade / Size Variants (Optional)
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((prev) => ({
+                          ...prev,
+                          variants: [
+                            ...(prev.variants || []),
+                            { label: "", colorHex: "#D9A6A0", price: "", stock: "", sku: "" },
+                          ],
+                        }))
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-slate-700 dark:text-slate-200 font-semibold text-[11px] cursor-pointer"
+                    >
+                      <FiPlus /> Add Variant
+                    </button>
+                  </div>
+
+                  {(form.variants || []).length === 0 ? (
+                    <p className="text-[11px] text-slate-400">
+                      No shade or size variants added. Base price &amp; stock will apply.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {form.variants.map((variant, idx) => (
+                        <div
+                          key={idx}
+                          className="grid grid-cols-12 gap-2 items-center p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"
+                        >
+                          <input
+                            type="color"
+                            value={variant.colorHex || "#D9A6A0"}
+                            onChange={(e) => {
+                              const next = [...form.variants];
+                              next[idx] = { ...next[idx], colorHex: e.target.value };
+                              setForm({ ...form, variants: next });
+                            }}
+                            title="Shade swatch color"
+                            className="col-span-2 h-8 w-full rounded cursor-pointer border-0 bg-transparent"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Shade / Size *"
+                            value={variant.label}
+                            onChange={(e) => {
+                              const next = [...form.variants];
+                              next[idx] = { ...next[idx], label: e.target.value };
+                              setForm({ ...form, variants: next });
+                            }}
+                            className="col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md px-2 py-1.5 text-[11px]"
+                          />
+                          <input
+                            type="number"
+                            min="0"
+                            placeholder="Price ₹"
+                            value={variant.price}
+                            onChange={(e) => {
+                              const next = [...form.variants];
+                              next[idx] = { ...next[idx], price: e.target.value };
+                              setForm({ ...form, variants: next });
+                            }}
+                            className="col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md px-2 py-1.5 text-[11px]"
+                          />
+                          <input
+                            type="number"
+                            min="0"
+                            placeholder="Stock"
+                            value={variant.stock}
+                            onChange={(e) => {
+                              const next = [...form.variants];
+                              next[idx] = { ...next[idx], stock: e.target.value };
+                              setForm({ ...form, variants: next });
+                            }}
+                            className="col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md px-2 py-1.5 text-[11px]"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = form.variants.filter((_, i) => i !== idx);
+                              setForm({ ...form, variants: next });
+                            }}
+                            className="col-span-2 flex items-center justify-center p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer"
+                            title="Remove variant"
+                          >
+                            <FiTrash2 />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 

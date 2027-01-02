@@ -32,7 +32,16 @@ const AuthProvider = ({ children }) => {
       .then((response) => {
         if (!active) return;
         const currentUser = response?.data || response;
-        const validRoles = ["user", "admin", "manager", "inventory", "support"];
+        const validRoles = [
+          "user",
+          "artist",
+          "admin",
+          "super_admin",
+          "manager",
+          "order_manager",
+          "inventory",
+          "support",
+        ];
         if (!currentUser?.id || !validRoles.includes(currentUser.role)) {
           throw new Error("The server returned an invalid session.");
         }

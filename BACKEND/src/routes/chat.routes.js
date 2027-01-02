@@ -7,6 +7,9 @@ const { chatLimiter } = require("../middleware/rateLimiter.middleware");
 
 const router = express.Router();
 
+// Public guest AI beauty concierge
+router.post("/guest", chatLimiter, asyncHandler(chatController.guestMessage));
+
 router.use(protect);
 
 // Customer & Admin send message

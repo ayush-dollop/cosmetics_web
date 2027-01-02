@@ -1,15 +1,26 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   FiShield,
   FiRefreshCw,
 } from "react-icons/fi";
 import { get } from "../../services/api";
+import CustomSelect from "../../components/common/CustomSelect/CustomSelect";
+import Pagination from "../../components/common/Pagination/Pagination";
+
+const ITEMS_PER_PAGE = 10;
 
 export default function AdminAuditLogs() {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [, setError] = useState("");
   const [actionFilter, setActionFilter] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const totalPages = Math.max(1, Math.ceil(logs.length / ITEMS_PER_PAGE));
+  const paginatedLogs = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    return logs.slice(start, start + ITEMS_PER_PAGE);
+  }, [logs, currentPage]);
 
   const fetchLogs = useCallback(async () => {
     try {
@@ -68,26 +79,32 @@ export default function AdminAuditLogs() {
       </div>
 
       {/* Filter Bar */}
-      <div className="flex items-center gap-3">
-        <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#EDE3D8] dark:border-[#362B27] bg-white dark:bg-[#1E1715] p-4 shadow-2xs">
+        <label className="text-xs font-bold uppercase tracking-wider text-[#3B2926] dark:text-[#D6CCC2]">
           Filter Action:
         </label>
-        <select
+        <CustomSelect
+          ariaLabel="Filter Audit Action"
           value={actionFilter}
-          onChange={(e) => setActionFilter(e.target.value)}
-          className="px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none"
-        >
-          <option value="">All Staff Actions</option>
-          <option value="ROLE_CHANGED">Staff Role Changes</option>
-          <option value="ORDER_STATUS_CHANGED">Order Status Modifications</option>
-          <option value="RETURN_REFUND_APPROVED">Refund Approvals</option>
-          <option value="ORDER_CANCELLED">Order Cancellations</option>
-          <option value="BANNER_CREATED">CMS Banner Updates</option>
-        </select>
+          onChange={(val) => {
+            setActionFilter(val);
+            setCurrentPage(1);
+          }}
+          className="w-full sm:w-64"
+          options={[
+            { value: "", label: "All Staff Actions" },
+            { value: "ROLE_CHANGED", label: "Staff Role Changes" },
+            { value: "ORDER_STATUS_CHANGED", label: "Order Status Modifications" },
+            { value: "RETURN_REFUND_APPROVED", label: "Refund Approvals" },
+            { value: "ORDER_CANCELLED", label: "Order Cancellations" },
+            { value: "APPOINTMENT_STATUS_UPDATED", label: "Appointment Status Updates" },
+            { value: "BANNER_CREATED", label: "CMS Banner Updates" },
+          ]}
+        />
       </div>
 
       {/* Audit Log Table */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
+      <div className="rounded-2xl border border-[#EDE3D8] dark:border-[#362B27] bg-white dark:bg-[#1E1715] overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
@@ -114,7 +131,7 @@ export default function AdminAuditLogs() {
                   </td>
                 </tr>
               ) : (
-                logs.map((log) => (
+                paginatedLogs.map((log) => (
                   <tr
                     key={log._id}
                     className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition font-mono"
@@ -165,6 +182,16 @@ export default function AdminAuditLogs() {
           </table>
         </div>
       </div>
+
+      {!loading && totalPages > 1 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          itemsPerPage={ITEMS_PER_PAGE}
+          totalItems={logs.length}
+        />
+      )}
     </div>
   );
 }

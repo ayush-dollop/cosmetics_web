@@ -62,9 +62,10 @@ const deleteReview = async (req, res) => {
     throw new AppError("Review not found", 404);
   }
 
-  // Only author or admin can delete
+  // Only author or admin/manager can delete
   const userId = req.user.id || req.user._id;
-  if (String(review.user) !== String(userId) && req.user.role !== "admin") {
+  const isStaffModerator = ["admin", "super_admin", "manager"].includes(req.user.role);
+  if (String(review.user) !== String(userId) && !isStaffModerator) {
     throw new AppError("Not authorized to remove this review", 403);
   }
 
@@ -94,9 +95,24 @@ const getFeaturedReviews = async (req, res) => {
   });
 };
 
+// Admin: Get all reviews for moderation
+const getAllReviewsAdmin = async (req, res) => {
+  const reviews = await Review.find()
+    .populate("user", "name email avatar")
+    .populate("product", "name brand image price")
+    .sort({ createdAt: -1 });
+
+  res.status(200).json({
+    success: true,
+    count: reviews.length,
+    data: reviews,
+  });
+};
+
 module.exports = {
   getProductReviews,
   getFeaturedReviews,
+  getAllReviewsAdmin,
   submitReview,
   deleteReview,
 };

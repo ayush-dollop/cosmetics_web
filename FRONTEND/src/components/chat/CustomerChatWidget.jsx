@@ -92,16 +92,47 @@ export default function CustomerChatWidget() {
       const now = new Date().toISOString();
       const seq = ++guestSeqRef.current;
       const guestMsg = { _id: `guest-u-${seq}`, senderRole: "user", text, createdAt: now };
-      const matchedAnswer =
-        GUEST_ANSWERS[text] ||
-        "Thanks for messaging Lumina Beauté Atelier! Sign in to chat live with our advisors, track your orders, and save your consultation history.";
-      const guestReply = {
-        _id: `guest-b-${seq}`,
-        senderRole: "admin",
-        text: matchedAnswer,
-        createdAt: now,
-      };
-      setMessages((prev) => [...prev, guestMsg, guestReply]);
+
+      if (GUEST_ANSWERS[text]) {
+        const guestReply = {
+          _id: `guest-b-${seq}`,
+          senderRole: "admin",
+          text: GUEST_ANSWERS[text],
+          createdAt: now,
+        };
+        setMessages((prev) => [...prev, guestMsg, guestReply]);
+        return;
+      }
+
+      setMessages((prev) => [...prev, guestMsg]);
+      try {
+        setSending(true);
+        const res = await post("/chat/guest", { text });
+        const replyText =
+          res?.data?.text ||
+          "Thanks for messaging Lumina Beauté Atelier! Sign in to chat live with our advisors and track your orders.";
+        setMessages((prev) => [
+          ...prev,
+          {
+            _id: `guest-b-${seq}`,
+            senderRole: "admin",
+            text: replyText,
+            createdAt: new Date().toISOString(),
+          },
+        ]);
+      } catch {
+        setMessages((prev) => [
+          ...prev,
+          {
+            _id: `guest-b-${seq}`,
+            senderRole: "admin",
+            text: "Thanks for messaging Lumina Beauté Atelier! Sign in to chat live with our advisors, track your orders, and save your consultation history.",
+            createdAt: new Date().toISOString(),
+          },
+        ]);
+      } finally {
+        setSending(false);
+      }
       return;
     }
 

@@ -2,8 +2,12 @@ const express = require("express");
 const reviewController = require("../controllers/review.controller");
 const asyncHandler = require("../middleware/asyncHandler");
 const protect = require("../middleware/auth.middleware");
+const adminOnly = require("../middleware/admin.middleware");
 
 const router = express.Router();
+
+// Admin: View all reviews for moderation
+router.get("/admin/all", protect, adminOnly.requireRoles("manager"), asyncHandler(reviewController.getAllReviewsAdmin));
 
 // Public: View featured reviews for landing page
 router.get("/featured", asyncHandler(reviewController.getFeaturedReviews));

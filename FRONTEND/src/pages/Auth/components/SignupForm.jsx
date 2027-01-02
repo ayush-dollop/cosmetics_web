@@ -163,6 +163,28 @@ export default function SignupForm({ onSwitchToLogin, isActive = true }) {
         <p className="mt-1 text-xs text-[#242120]/70 dark:text-[#D6CCC2]">
           Join our inner circle for complimentary samples & early access.
         </p>
+        {import.meta.env.DEV && (
+          <button
+            type="button"
+            tabIndex={isActive ? 0 : -1}
+            onClick={() => {
+              const suffix = Math.floor(1000 + Math.random() * 9000);
+              setErrors({});
+              setFormData({
+                name: "Test Client",
+                email: `tester.${suffix}@lumina.dev`,
+                phone: `987654${suffix}`,
+                password: "Tester@123",
+                confirmPassword: "Tester@123",
+                agreeTerms: true,
+              });
+              toast.info("Tester signup details autofilled!");
+            }}
+            className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-dashed border-[#D9A6A0] bg-[#FAF7F2] dark:bg-[#1E1715] px-3.5 py-1 text-[11px] font-bold text-[#3B2926] dark:text-[#D9A6A0] hover:bg-[#EDE3D8]/50 dark:hover:bg-[#2B221F] transition cursor-pointer"
+          >
+            <span>⚡ Autofill Tester Signup</span>
+          </button>
+        )}
       </div>
 
       {/* Form Error Banner */}

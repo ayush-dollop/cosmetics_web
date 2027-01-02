@@ -2,6 +2,11 @@ import { useEffect, useState, useMemo } from "react";
 import { FiSearch, FiRefreshCw, FiCheck, FiX } from "react-icons/fi";
 import { useAuth } from "../../context/useAuth.js";
 import { get, patch } from "../../services/api";
+import CustomSelect from "../../components/common/CustomSelect/CustomSelect";
+import Pagination from "../../components/common/Pagination/Pagination";
+import { useConfirm } from "../../components/common/ConfirmModal/useConfirm";
+
+const ITEMS_PER_PAGE = 10;
 
 const AdminUsers = () => {
   const { user, isAuthenticated } = useAuth();
@@ -11,8 +16,10 @@ const AdminUsers = () => {
   const [search, setSearch] = useState("");
   const [actionLoadingId, setActionLoadingId] = useState(null);
   const [toastMessage, setToastMessage] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const confirm = useConfirm();
 
-  const isAdmin = user?.role === "admin";
+  const isAdmin = ["admin", "super_admin"].includes(user?.role);
 
   const fetchUsers = async () => {
     try {
@@ -34,12 +41,21 @@ const AdminUsers = () => {
     }
   }, [isAuthenticated, isAdmin]);
 
-  const handleAssignRole = async (userId, newRole) => {
-    setActionLoadingId(userId);
+  const handleAssignRole = async (member, newRole) => {
+    if (!member || member.role === newRole) return;
+    const confirmed = await confirm({
+      title: "Update Staff / User Role?",
+      message: `Change ${member.name || member.email}'s access role from ${(member.role || "user").toUpperCase()} to ${newRole.toUpperCase()}?`,
+      confirmText: "Update Role",
+      variant: newRole === "user" ? "danger" : "default",
+    });
+    if (!confirmed) return;
+
+    setActionLoadingId(member._id);
     setError("");
 
     try {
-      await patch(`/admin/users/${userId}/role`, { role: newRole });
+      await patch(`/admin/users/${member._id}/role`, { role: newRole });
       showToast(`User role updated to ${newRole.toUpperCase()}.`);
       await fetchUsers();
     } catch (err) {
@@ -63,6 +79,12 @@ const AdminUsers = () => {
       return name.includes(q) || email.includes(q) || phone.includes(q);
     });
   }, [users, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / ITEMS_PER_PAGE));
+  const paginatedUsers = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    return filteredUsers.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredUsers, currentPage]);
 
   return (
     <div className="space-y-6">
@@ -102,38 +124,44 @@ const AdminUsers = () => {
       )}
 
       {/* Filter and Metrics Summary */}
-      <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-4 rounded-2xl bg-white dark:bg-[#1E1715] border border-[#EDE3D8] dark:border-[#362B27] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="relative flex-1">
-          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
+          <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#242120]/45 dark:text-[#9E9188] text-xs" />
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
             placeholder="Search by full name, email address, or phone..."
-            className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-8 pr-8 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:border-rose-500"
+            className="w-full h-10 bg-[#FAF7F2] dark:bg-[#120E0D] border border-[#EDE3D8] dark:border-[#362B27] rounded-xl pl-9 pr-8 text-xs text-[#242120] dark:text-[#FAF7F2] placeholder-[#242120]/45 dark:placeholder-[#9E9188] focus:outline-hidden focus:border-[#D9A6A0] transition"
           />
           {search && (
             <button
-              onClick={() => setSearch("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs"
+              onClick={() => {
+                setSearch("");
+                setCurrentPage(1);
+              }}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#242120]/45 hover:text-[#3B2926] dark:hover:text-white text-xs cursor-pointer"
             >
               <FiX />
             </button>
           )}
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0">
-          <span className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#242120]/70 dark:text-[#D6CCC2] shrink-0">
+          <span className="px-3 py-1.5 rounded-xl bg-[#FAF7F2] dark:bg-[#120E0D] border border-[#EDE3D8] dark:border-[#362B27] text-[#3B2926] dark:text-[#FAF7F2]">
             Total Users: {users.length}
           </span>
-          <span className="px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-900">
-            Administrators: {users.filter((u) => u.role === "admin").length}
+          <span className="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-900">
+            Administrators: {users.filter((u) => ["admin", "super_admin"].includes(u.role)).length}
           </span>
         </div>
       </div>
 
       {/* Users Table */}
-      <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+      <div className="rounded-2xl bg-white dark:bg-[#1E1715] border border-[#EDE3D8] dark:border-[#362B27] shadow-xs overflow-visible">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
@@ -160,7 +188,7 @@ const AdminUsers = () => {
                   </td>
                 </tr>
               ) : (
-                filteredUsers.map((member) => {
+                paginatedUsers.map((member) => {
                   const isCurrentUser = member._id === (user?.id || user?._id);
                   const isActionLoading = actionLoadingId === member._id;
 
@@ -257,18 +285,23 @@ const AdminUsers = () => {
                             Your Active Session
                           </span>
                         ) : (
-                          <select
-                            disabled={isActionLoading}
+                          <CustomSelect
+                            ariaLabel={`Assign role for ${member.name}`}
                             value={member.role || "user"}
-                            onChange={(e) => handleAssignRole(member._id, e.target.value)}
-                            className="text-[11px] font-semibold px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-white transition disabled:opacity-50"
-                          >
-                            <option value="user">Customer</option>
-                            <option value="support">Support Agent</option>
-                            <option value="inventory">Inventory Staff</option>
-                            <option value="manager">Store Manager</option>
-                            <option value="admin">Administrator</option>
-                          </select>
+                            onChange={(val) => !isActionLoading && handleAssignRole(member, val)}
+                            className="w-40 ml-auto text-left"
+                            buttonClassName="h-8 text-[11px]"
+                            options={[
+                              { value: "user", label: "Customer" },
+                              { value: "artist", label: "Makeup Artist" },
+                              { value: "support", label: "Support Agent" },
+                              { value: "inventory", label: "Inventory Staff" },
+                              { value: "order_manager", label: "Order Manager" },
+                              { value: "manager", label: "Store Manager" },
+                              { value: "admin", label: "Administrator" },
+                              { value: "super_admin", label: "Super Admin" },
+                            ]}
+                          />
                         )}
                       </td>
                     </tr>
@@ -279,6 +312,16 @@ const AdminUsers = () => {
           </table>
         </div>
       </div>
+
+      {!loading && totalPages > 1 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          itemsPerPage={ITEMS_PER_PAGE}
+          totalItems={filteredUsers.length}
+        />
+      )}
     </div>
   );
 };

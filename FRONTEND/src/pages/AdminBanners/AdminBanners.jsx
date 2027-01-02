@@ -7,12 +7,15 @@ import {
   FiExternalLink,
 } from "react-icons/fi";
 import { get, post, del } from "../../services/api";
+import CustomSelect from "../../components/common/CustomSelect/CustomSelect";
+import { useConfirm } from "../../components/common/ConfirmModal/useConfirm";
 
 export default function AdminBanners() {
   const [banners, setBanners] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
+  const confirm = useConfirm();
 
   // Banner Form State
   const [title, setTitle] = useState("");
@@ -69,7 +72,13 @@ export default function AdminBanners() {
   };
 
   const handleDeleteBanner = async (id, bannerTitle) => {
-    if (!window.confirm(`Delete banner "${bannerTitle}"?`)) return;
+    const confirmed = await confirm({
+      title: "Delete Banner?",
+      message: `Permanently remove banner "${bannerTitle}" from the homepage CMS?`,
+      confirmText: "Delete Banner",
+      variant: "danger",
+    });
+    if (!confirmed) return;
 
     try {
       await del(`/banners/admin/${id}`);
@@ -229,15 +238,16 @@ export default function AdminBanners() {
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Position
                   </label>
-                  <select
+                  <CustomSelect
+                    ariaLabel="Select Banner Position"
                     value={position}
-                    onChange={(e) => setPosition(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none"
-                  >
-                    <option value="hero">Hero Main Carousel</option>
-                    <option value="promo_strip">Mid-Page Promo Strip</option>
-                    <option value="trending">Trending Category Banner</option>
-                  </select>
+                    onChange={setPosition}
+                    options={[
+                      { value: "hero", label: "Hero Main Carousel" },
+                      { value: "promo_strip", label: "Mid-Page Promo Strip" },
+                      { value: "trending", label: "Trending Category Banner" },
+                    ]}
+                  />
                 </div>
               </div>
 

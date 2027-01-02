@@ -69,35 +69,35 @@ export default function AdminReports() {
       </div>
 
       {/* Date Filter Toolbar */}
-      <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
-          <FiCalendar />
+      <div className="flex flex-wrap items-center gap-3 p-4 rounded-2xl border border-[#EDE3D8] dark:border-[#362B27] bg-white dark:bg-[#1E1715] shadow-2xs">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#3B2926] dark:text-[#D6CCC2]">
+          <FiCalendar className="text-[#D9A6A0]" />
           <span>Report Period:</span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="px-2.5 py-1 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+            className="h-9 px-3 text-xs rounded-xl border border-[#EDE3D8] dark:border-[#362B27] bg-[#FAF7F2] dark:bg-[#120E0D] text-[#242120] dark:text-[#FAF7F2] outline-none focus:border-[#D9A6A0]"
           />
-          <span className="text-xs text-slate-400">to</span>
+          <span className="text-xs text-[#242120]/50 dark:text-[#9E9188]">to</span>
           <input
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="px-2.5 py-1 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+            className="h-9 px-3 text-xs rounded-xl border border-[#EDE3D8] dark:border-[#362B27] bg-[#FAF7F2] dark:bg-[#120E0D] text-[#242120] dark:text-[#FAF7F2] outline-none focus:border-[#D9A6A0]"
           />
         </div>
 
-        <div className="flex items-center gap-1.5 ml-auto">
+        <div className="flex items-center gap-2 sm:ml-auto">
           <button
             onClick={() => {
               setStartDate(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10));
               setEndDate(new Date().toISOString().slice(0, 10));
             }}
-            className="px-2.5 py-1 text-[11px] font-medium rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+            className="px-3 py-1.5 text-[11px] font-semibold rounded-xl border border-[#EDE3D8] dark:border-[#362B27] bg-[#FAF7F2] dark:bg-[#120E0D] hover:border-[#D9A6A0] text-[#3B2926] dark:text-[#D6CCC2] transition cursor-pointer"
           >
             Last 7 Days
           </button>
@@ -106,7 +106,7 @@ export default function AdminReports() {
               setStartDate(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10));
               setEndDate(new Date().toISOString().slice(0, 10));
             }}
-            className="px-2.5 py-1 text-[11px] font-medium rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+            className="px-3 py-1.5 text-[11px] font-semibold rounded-xl border border-[#EDE3D8] dark:border-[#362B27] bg-[#FAF7F2] dark:bg-[#120E0D] hover:border-[#D9A6A0] text-[#3B2926] dark:text-[#D6CCC2] transition cursor-pointer"
           >
             Last 30 Days
           </button>

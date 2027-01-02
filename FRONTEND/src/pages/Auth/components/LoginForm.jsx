@@ -189,6 +189,24 @@ export default function LoginForm({ onSwitchToSignup, isActive = true }) {
         <p className="mt-1 text-xs text-[#242120]/70 dark:text-[#D6CCC2]">
           Sign in to access your vanity, saved orders & privileges.
         </p>
+        {import.meta.env.DEV && (
+          <button
+            type="button"
+            tabIndex={isActive ? 0 : -1}
+            onClick={() => {
+              setError({});
+              setData({
+                email: "tester@lumina.dev",
+                password: "Tester@123",
+                remember: true,
+              });
+              toast.info("Tester credentials autofilled. Click Sign In!");
+            }}
+            className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-dashed border-[#D9A6A0] bg-[#FAF7F2] dark:bg-[#1E1715] px-3.5 py-1 text-[11px] font-bold text-[#3B2926] dark:text-[#D9A6A0] hover:bg-[#EDE3D8]/50 dark:hover:bg-[#2B221F] transition cursor-pointer"
+          >
+            <span>⚡ Autofill Tester Login (tester@lumina.dev)</span>
+          </button>
+        )}
       </div>
 
       {/* Auth Error Banner */}

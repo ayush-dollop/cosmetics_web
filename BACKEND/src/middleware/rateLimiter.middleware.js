@@ -59,10 +59,10 @@ const createRateLimiter = ({
   };
 };
 
-// Strict limiter for authentication & OTP endpoints (15 req per 15 mins)
+// Strict limiter for authentication & OTP endpoints (relaxed in dev for local QA)
 const authLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
-  max: 15,
+  max: process.env.NODE_ENV === "production" ? 15 : 150,
   message: "Too many authentication attempts. Please wait 15 minutes before trying again.",
 });
 

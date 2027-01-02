@@ -227,6 +227,26 @@ body.dark {
   }
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+input[type="date"],
+input[type="time"] {
+  color-scheme: light;
+}
+
+:root.dark input[type="date"],
+:root.dark input[type="time"],
+:root[data-theme="dark"] input[type="date"],
+:root[data-theme="dark"] input[type="time"] {
+  color-scheme: dark;
+}
+
 @keyframes pageLoad {
   from { opacity: 0; }
   to { opacity: 1; }

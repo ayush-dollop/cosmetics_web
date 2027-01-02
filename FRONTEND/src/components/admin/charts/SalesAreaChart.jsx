@@ -2,38 +2,55 @@ import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiTrendingUp } from "react-icons/fi";
 
-const MOCK_7_DAYS = [
-  { label: "Mon", fullDate: "27 Oct", revenue: 14200, orders: 12 },
-  { label: "Tue", fullDate: "28 Oct", revenue: 21500, orders: 19 },
-  { label: "Wed", fullDate: "29 Oct", revenue: 18300, orders: 15 },
-  { label: "Thu", fullDate: "30 Oct", revenue: 29800, orders: 24 },
-  { label: "Fri", fullDate: "31 Oct", revenue: 38400, orders: 32 },
-  { label: "Sat", fullDate: "01 Nov", revenue: 47200, orders: 41 },
-  { label: "Sun", fullDate: "02 Nov", revenue: 41500, orders: 36 },
-];
-
-const MOCK_30_DAYS = [
-  { label: "Week 1", fullDate: "06-12 Oct", revenue: 112000, orders: 94 },
-  { label: "Week 2", fullDate: "13-19 Oct", revenue: 148500, orders: 128 },
-  { label: "Week 3", fullDate: "20-26 Oct", revenue: 189000, orders: 162 },
-  { label: "Week 4", fullDate: "27 Oct - 02 Nov", revenue: 210900, orders: 179 },
-];
-
 export default function SalesAreaChart({ realOrders = [] }) {
   const [timeRange, setTimeRange] = useState("7d");
   const [activeMetric, setActiveMetric] = useState("revenue"); // "revenue" or "orders"
   const [hoveredPoint, setHoveredPoint] = useState(null);
 
-  // Compute dynamic data from real orders if available, else smooth baseline
+  // Compute dynamic data from real orders for both 7D and 30D views
   const data = useMemo(() => {
-    if (timeRange === "30d") return MOCK_30_DAYS;
-    if (!realOrders || realOrders.length === 0) return MOCK_7_DAYS;
+    const now = new Date();
+    const validOrders = (realOrders || []).filter(
+      (ord) => ord?.createdAt && ord?.status !== "cancelled"
+    );
 
-    // Map real orders to 7 days
+    if (timeRange === "30d") {
+      const buckets = [0, 1, 2, 3].map((idx) => {
+        const endOffset = (3 - idx) * 7;
+        const startOffset = endOffset + 6;
+        const start = new Date(now);
+        start.setHours(0, 0, 0, 0);
+        start.setDate(start.getDate() - startOffset);
+        const end = new Date(now);
+        end.setHours(23, 59, 59, 999);
+        end.setDate(end.getDate() - endOffset);
+
+        const label = `Wk ${idx + 1}`;
+        const fullDate = `${start.toLocaleDateString("en-IN", { day: "numeric", month: "short" })} - ${end.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`;
+        return { label, fullDate, start, end, revenue: 0, orders: 0 };
+      });
+
+      validOrders.forEach((ord) => {
+        const d = new Date(ord.createdAt);
+        const bucket = buckets.find((b) => d >= b.start && d <= b.end);
+        if (bucket) {
+          bucket.revenue += Number(ord.total) || 0;
+          bucket.orders += 1;
+        }
+      });
+
+      return buckets.map(({ label, fullDate, revenue, orders }) => ({
+        label,
+        fullDate,
+        revenue,
+        orders,
+      }));
+    }
+
+    // 7D daily buckets
     const daysMap = {};
     const daysArr = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     const last7 = [];
-    const now = new Date();
 
     for (let i = 6; i >= 0; i--) {
       const d = new Date(now);
@@ -49,19 +66,15 @@ export default function SalesAreaChart({ realOrders = [] }) {
       last7.push(key);
     }
 
-    realOrders.forEach((ord) => {
-      if (ord.createdAt && ord.status !== "cancelled") {
-        const ordDateKey = new Date(ord.createdAt).toISOString().slice(0, 10);
-        if (daysMap[ordDateKey]) {
-          daysMap[ordDateKey].revenue += Number(ord.total) || 0;
-          daysMap[ordDateKey].orders += 1;
-        }
+    validOrders.forEach((ord) => {
+      const ordDateKey = new Date(ord.createdAt).toISOString().slice(0, 10);
+      if (daysMap[ordDateKey]) {
+        daysMap[ordDateKey].revenue += Number(ord.total) || 0;
+        daysMap[ordDateKey].orders += 1;
       }
     });
 
-    const computed = last7.map((k) => daysMap[k]);
-    const hasData = computed.some((c) => c.revenue > 0);
-    return hasData ? computed : MOCK_7_DAYS;
+    return last7.map((k) => daysMap[k]);
   }, [realOrders, timeRange]);
 
   const maxVal = useMemo(() => {
@@ -121,21 +134,21 @@ export default function SalesAreaChart({ realOrders = [] }) {
   const totalPeriodRevenue = data.reduce((acc, curr) => acc + curr.revenue, 0);
 
   return (
-    <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs p-5 flex flex-col justify-between">
+    <div className="rounded-2xl bg-white dark:bg-[#1E1715] border border-[#EDE3D8] dark:border-[#362B27] shadow-xs p-5 flex flex-col justify-between transition-colors">
       {/* Chart Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#EDE3D8] dark:border-[#362B27]">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Revenue & Order Trajectory
+            <h3 className="font-serif text-base font-bold text-[#3B2926] dark:text-[#FAF7F2]">
+              Revenue &amp; Order Trajectory
             </h3>
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded">
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200/70 dark:border-emerald-800/60">
               <FiTrendingUp /> Live
             </span>
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-[11px] text-[#242120]/65 dark:text-[#D6CCC2] mt-0.5">
             Total sales in view:{" "}
-            <span className="font-bold text-slate-900 dark:text-slate-200 tabular-nums">
+            <span className="font-bold text-[#3B2926] dark:text-[#D9A6A0] tabular-nums">
               {formatPrice(totalPeriodRevenue)}
             </span>
           </p>
@@ -144,23 +157,25 @@ export default function SalesAreaChart({ realOrders = [] }) {
         {/* Toggles */}
         <div className="flex items-center gap-2 text-xs">
           {/* Metric Selector */}
-          <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
+          <div className="flex items-center bg-[#FAF7F2] dark:bg-[#120E0D] p-1 rounded-xl border border-[#EDE3D8] dark:border-[#362B27]">
             <button
+              type="button"
               onClick={() => setActiveMetric("revenue")}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition ${
+              className={`px-3 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
                 activeMetric === "revenue"
-                  ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-semibold"
-                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900"
+                  ? "bg-white dark:bg-[#2B221F] text-[#3B2926] dark:text-[#FAF7F2] shadow-2xs font-bold"
+                  : "text-[#242120]/60 dark:text-[#9E9188] hover:text-[#3B2926] dark:hover:text-white"
               }`}
             >
               Revenue (₹)
             </button>
             <button
+              type="button"
               onClick={() => setActiveMetric("orders")}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition ${
+              className={`px-3 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
                 activeMetric === "orders"
-                  ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-semibold"
-                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900"
+                  ? "bg-white dark:bg-[#2B221F] text-[#3B2926] dark:text-[#FAF7F2] shadow-2xs font-bold"
+                  : "text-[#242120]/60 dark:text-[#9E9188] hover:text-[#3B2926] dark:hover:text-white"
               }`}
             >
               Orders
@@ -168,23 +183,25 @@ export default function SalesAreaChart({ realOrders = [] }) {
           </div>
 
           {/* Time Range Selector */}
-          <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
+          <div className="flex items-center bg-[#FAF7F2] dark:bg-[#120E0D] p-1 rounded-xl border border-[#EDE3D8] dark:border-[#362B27]">
             <button
+              type="button"
               onClick={() => setTimeRange("7d")}
-              className={`px-2 py-1 rounded-md text-[11px] font-medium transition ${
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                 timeRange === "7d"
-                  ? "bg-rose-600 text-white shadow-2xs font-semibold"
-                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900"
+                  ? "bg-[#3B2926] dark:bg-[#D9A6A0] text-[#FAF7F2] dark:text-[#120E0D] shadow-2xs"
+                  : "text-[#242120]/60 dark:text-[#9E9188] hover:text-[#3B2926] dark:hover:text-white"
               }`}
             >
               7D
             </button>
             <button
+              type="button"
               onClick={() => setTimeRange("30d")}
-              className={`px-2 py-1 rounded-md text-[11px] font-medium transition ${
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                 timeRange === "30d"
-                  ? "bg-rose-600 text-white shadow-2xs font-semibold"
-                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900"
+                  ? "bg-[#3B2926] dark:bg-[#D9A6A0] text-[#FAF7F2] dark:text-[#120E0D] shadow-2xs"
+                  : "text-[#242120]/60 dark:text-[#9E9188] hover:text-[#3B2926] dark:hover:text-white"
               }`}
             >
               30D
@@ -199,22 +216,22 @@ export default function SalesAreaChart({ realOrders = [] }) {
         <AnimatePresence>
           {hoveredPoint && (
             <motion.div
-              initial={{ opacity: 0, y: 5, scale: 0.96 }}
+              initial={{ opacity: 0, y: 6, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
+              exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.15 }}
               style={{
                 left: `${(hoveredPoint.x / chartWidth) * 100}%`,
                 top: `${(hoveredPoint.y / chartHeight) * 100}%`,
                 transform: "translate(-50%, -125%)",
               }}
-              className="absolute pointer-events-none z-20 px-3 py-2 rounded-lg bg-slate-900/95 dark:bg-white text-white dark:text-slate-900 shadow-xl text-xs whitespace-nowrap backdrop-blur-xs border border-slate-700 dark:border-slate-200"
+              className="absolute pointer-events-none z-20 px-3 py-2 rounded-xl bg-[#3B2926] dark:bg-[#FAF7F2] text-[#FAF7F2] dark:text-[#120E0D] shadow-xl text-xs whitespace-nowrap border border-[#D9A6A0]/40"
             >
               <div className="flex items-center gap-1.5 font-bold text-[11px]">
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D9A6A0] animate-ping" />
                 <span>{hoveredPoint.data.fullDate}</span>
               </div>
-              <div className="mt-1 space-y-0.5 text-[11px] text-slate-300 dark:text-slate-600 font-mono">
+              <div className="mt-1 space-y-0.5 text-[11px] opacity-90 font-mono">
                 <div>Sales: {formatPrice(hoveredPoint.data.revenue)}</div>
                 <div>Orders: {hoveredPoint.data.orders} consignments</div>
               </div>
@@ -229,13 +246,13 @@ export default function SalesAreaChart({ realOrders = [] }) {
         >
           <defs>
             <linearGradient id="roseGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#e11d48" stopOpacity="0.32" />
-              <stop offset="85%" stopColor="#e11d48" stopOpacity="0.02" />
-              <stop offset="100%" stopColor="#e11d48" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="#D9A6A0" stopOpacity="0.45" />
+              <stop offset="85%" stopColor="#D9A6A0" stopOpacity="0.06" />
+              <stop offset="100%" stopColor="#D9A6A0" stopOpacity="0.0" />
             </linearGradient>
 
             <linearGradient id="lineStroke" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#f43f5e" />
+              <stop offset="0%" stopColor="#D9A6A0" />
               <stop offset="100%" stopColor="#e11d48" />
             </linearGradient>
           </defs>
@@ -251,12 +268,26 @@ export default function SalesAreaChart({ realOrders = [] }) {
                 x2={chartWidth - paddingX}
                 y2={y}
                 stroke="currentColor"
-                className="text-slate-200 dark:text-slate-800"
+                className="text-[#EDE3D8] dark:text-[#362B27]"
                 strokeDasharray="4 4"
                 strokeWidth="1"
               />
             );
           })}
+
+          {/* Hover Vertical Crosshair */}
+          {hoveredPoint && (
+            <line
+              x1={hoveredPoint.x}
+              y1={paddingY}
+              x2={hoveredPoint.x}
+              y2={chartHeight - paddingY}
+              stroke="#D9A6A0"
+              strokeDasharray="3 3"
+              strokeWidth="1.5"
+              opacity="0.7"
+            />
+          )}
 
           {/* Area Fill */}
           <motion.path
@@ -265,7 +296,7 @@ export default function SalesAreaChart({ realOrders = [] }) {
             fill="url(#roseGradient)"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.65 }}
           />
 
           {/* Animated Line Curve */}
@@ -274,12 +305,12 @@ export default function SalesAreaChart({ realOrders = [] }) {
             d={linePath}
             fill="none"
             stroke="url(#lineStroke)"
-            strokeWidth="3"
+            strokeWidth="3.2"
             strokeLinecap="round"
             strokeLinejoin="round"
             initial={{ pathLength: 0 }}
             animate={{ pathLength: 1 }}
-            transition={{ duration: 0.85, ease: "easeInOut" }}
+            transition={{ duration: 0.9, ease: "easeInOut" }}
           />
 
           {/* Interactive Data Points */}
@@ -288,37 +319,45 @@ export default function SalesAreaChart({ realOrders = [] }) {
 
             return (
               <g key={idx}>
-                {/* Invisible larger hover hotspot */}
                 <circle
                   cx={p.x}
                   cy={p.y}
-                  r="14"
+                  r="16"
                   fill="transparent"
                   className="cursor-pointer"
                   onMouseEnter={() => setHoveredPoint(p)}
                   onMouseLeave={() => setHoveredPoint(null)}
                 />
 
-                {/* Visible Animated Circle */}
+                {isHovered && (
+                  <circle
+                    cx={p.x}
+                    cy={p.y}
+                    r="11"
+                    fill="#D9A6A0"
+                    opacity="0.25"
+                    className="pointer-events-none"
+                  />
+                )}
+
                 <motion.circle
                   cx={p.x}
                   cy={p.y}
-                  r={isHovered ? 6 : 3.5}
-                  fill={isHovered ? "#e11d48" : "#ffffff"}
+                  r={isHovered ? 6 : 3.8}
+                  fill={isHovered ? "#D9A6A0" : "#ffffff"}
                   stroke="#e11d48"
-                  strokeWidth={isHovered ? 3 : 2}
-                  className="transition-all duration-150 pointer-events-none shadow-sm"
+                  strokeWidth={isHovered ? 3 : 2.2}
+                  className="transition-all duration-150 pointer-events-none"
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
-                  transition={{ delay: 0.2 + idx * 0.05 }}
+                  transition={{ delay: 0.18 + idx * 0.05 }}
                 />
 
-                {/* X-Axis Day Labels */}
                 <text
                   x={p.x}
                   y={chartHeight - 8}
                   textAnchor="middle"
-                  className="text-[10px] font-semibold fill-slate-400 dark:fill-slate-500"
+                  className="text-[10px] font-semibold fill-[#242120]/55 dark:fill-[#9E9188]"
                 >
                   {p.data.label}
                 </text>

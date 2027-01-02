@@ -6,6 +6,22 @@ const {
   sanitizeChatMessage,
 } = require("../services/chatBot.service");
 
+// Public Guest AI Concierge reply (no DB persistence)
+const guestMessage = async (req, res) => {
+  const cleanText = sanitizeChatMessage(req.body?.text);
+  const replyText = await generateConciergeReply({
+    userId: null,
+    text: cleanText,
+  });
+
+  res.status(200).json({
+    success: true,
+    data: {
+      text: replyText,
+    },
+  });
+};
+
 // Send message (used by both Customer & Admin)
 const sendMessage = async (req, res) => {
   const { text, userId } = req.body;
@@ -184,6 +200,7 @@ const getAdminConversationMessages = async (req, res) => {
 };
 
 module.exports = {
+  guestMessage,
   sendMessage,
   getCustomerMessages,
   getAdminConversations,

@@ -80,7 +80,7 @@ export default function LuxuryProductCard({ product, badgeText }) {
       className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#EDE3D8] dark:border-[#362B27] bg-white dark:bg-[#1E1715] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D9A6A0]/60 hover:shadow-xl dark:hover:shadow-black/50 cursor-pointer"
     >
       {/* Product Image Frame */}
-      <div className="relative aspect-square w-full overflow-hidden bg-[#FAF7F2] dark:bg-[#16110F] p-6">
+      <div className="relative aspect-square w-full overflow-hidden bg-[#FAF7F2] dark:bg-[#1A1412] border-b border-[#EDE3D8]/60 dark:border-[#362B27]/60">
         <img
           src={resolveImage(product.image)}
           alt={name}
@@ -88,7 +88,7 @@ export default function LuxuryProductCard({ product, badgeText }) {
           onError={(e) => {
             e.target.src = FALLBACK_IMAGE;
           }}
-          className={`h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-108 ${
+          className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${
             isOutOfStock ? "opacity-60 grayscale-[30%]" : ""
           }`}
         />

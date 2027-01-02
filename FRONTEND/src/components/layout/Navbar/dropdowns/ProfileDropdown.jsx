@@ -3,11 +3,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../../context/useAuth.js";
 import { getAssetUrl } from "../../../../services/api.js";
 import { useToast } from "../../../../components/common/Toast/useToast.js";
+import { useConfirm } from "../../../../components/common/ConfirmModal/useConfirm.js";
 
 function ProfileDropdown({ onClose }) {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
+  const confirm = useConfirm();
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   const avatarUrl = user?.avatar ? getAssetUrl(user.avatar) : "";
@@ -17,6 +19,15 @@ function ProfileDropdown({ onClose }) {
   }, [user?.avatar]);
 
   const handleLogout = async () => {
+    const confirmed = await confirm({
+      title: "Sign Out of Lumina Beauté?",
+      message: "You will need to sign in again to access your orders, studio appointments, and saved vanity.",
+      confirmText: "Sign Out",
+      cancelText: "Stay Signed In",
+      variant: "logout",
+    });
+    if (!confirmed) return;
+
     try {
       await logout();
       toast.info("You have been logged out.");
@@ -63,12 +74,20 @@ function ProfileDropdown({ onClose }) {
               <Link to="/orders" onClick={onClose} className="block px-5 py-2.5 hover:bg-[#FAF7F2] dark:hover:bg-[#2B221F] hover:text-[#D9A6A0] transition">My Orders</Link>
             </li>
             <li>
+              <Link to="/appointments" onClick={onClose} className="block px-5 py-2.5 hover:bg-[#FAF7F2] dark:hover:bg-[#2B221F] hover:text-[#D9A6A0] transition">My Appointments</Link>
+            </li>
+            <li>
               <Link to="/wishlist" onClick={onClose} className="block px-5 py-2.5 hover:bg-[#FAF7F2] dark:hover:bg-[#2B221F] hover:text-[#D9A6A0] transition">My Wishlist</Link>
             </li>
             <li>
               <Link to="/profile" onClick={onClose} className="block px-5 py-2.5 hover:bg-[#FAF7F2] dark:hover:bg-[#2B221F] hover:text-[#D9A6A0] transition">Edit Profile</Link>
             </li>
-            {["admin", "manager", "inventory", "support"].includes(user?.role) && (
+            {user?.role === "artist" && (
+              <li>
+                <Link to="/artist" onClick={onClose} className="block px-5 py-2.5 font-bold text-[#3B2926] dark:text-[#D9A6A0] hover:bg-[#FAF7F2] dark:hover:bg-[#2B221F] transition">Artist Portal</Link>
+              </li>
+            )}
+            {["super_admin", "admin", "manager", "order_manager", "inventory", "support"].includes(user?.role) && (
               <li>
                 <Link to="/admin" onClick={onClose} className="block px-5 py-2.5 font-bold text-[#3B2926] dark:text-[#D9A6A0] hover:bg-[#FAF7F2] dark:hover:bg-[#2B221F] transition">Staff & Admin Portal</Link>
               </li>

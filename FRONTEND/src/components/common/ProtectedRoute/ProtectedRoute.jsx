@@ -1,7 +1,21 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../../context/useAuth.js";
 
-const ProtectedRoute = ({ children, adminOnly = false, userOnly = false }) => {
+const STAFF_ROLES = [
+  "super_admin",
+  "admin",
+  "manager",
+  "order_manager",
+  "inventory",
+  "support",
+];
+
+const ProtectedRoute = ({
+  children,
+  adminOnly = false,
+  userOnly = false,
+  artistOnly = false,
+}) => {
   const { isAuthenticated, isLoading, user } = useAuth();
   const location = useLocation();
 
@@ -14,17 +28,23 @@ const ProtectedRoute = ({ children, adminOnly = false, userOnly = false }) => {
   }
 
   if (!isAuthenticated) {
-    // Preserve the page the user tried to visit so we can redirect back after login
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  const staffRoles = ["admin", "manager", "inventory", "support"];
-
-  if (adminOnly && !staffRoles.includes(user?.role)) {
-    return <Navigate to={user?.role === "user" ? "/dashboard" : "/"} replace />;
+  if (adminOnly && !STAFF_ROLES.includes(user?.role)) {
+    return (
+      <Navigate
+        to={user?.role === "artist" ? "/artist" : "/dashboard"}
+        replace
+      />
+    );
   }
 
-  if (userOnly && staffRoles.includes(user?.role)) {
+  if (artistOnly && user?.role !== "artist" && !STAFF_ROLES.includes(user?.role)) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  if (userOnly && STAFF_ROLES.includes(user?.role)) {
     return <Navigate to="/admin" replace />;
   }
 

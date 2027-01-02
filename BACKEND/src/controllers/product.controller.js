@@ -1,8 +1,26 @@
 const productService = require("../services/product.service");
 
+const parseVariantsInput = (rawVariants) => {
+  if (rawVariants === undefined || rawVariants === null || rawVariants === "") {
+    return undefined;
+  }
+  if (Array.isArray(rawVariants)) return rawVariants;
+  if (typeof rawVariants === "string") {
+    try {
+      const parsed = JSON.parse(rawVariants);
+      return Array.isArray(parsed) ? parsed : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
+};
+
 const createProduct = async (req, res) => {
+  const parsedVariants = parseVariantsInput(req.body.variants);
   const productData = {
     ...req.body,
+    ...(parsedVariants !== undefined ? { variants: parsedVariants } : {}),
     image: req.file ? `/uploads/${req.file.filename}` : undefined,
   };
 
@@ -37,8 +55,10 @@ const getProductById = async (req, res) => {
 };
 
 const updateProduct = async (req, res) => {
+  const parsedVariants = parseVariantsInput(req.body.variants);
   const productData = {
     ...req.body,
+    ...(parsedVariants !== undefined ? { variants: parsedVariants } : {}),
   };
 
   if (req.file) {

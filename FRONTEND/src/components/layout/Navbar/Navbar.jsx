@@ -195,10 +195,10 @@ export default function Navbar() {
             </div>
 
             {/* Center: Desktop Navigation Links */}
-            <div className="hidden lg:flex items-center gap-4 xl:gap-7">
+            <div className="hidden lg:flex items-center gap-3.5 xl:gap-6">
               <Link
                 to="/"
-                className={`whitespace-nowrap text-[11px] xl:text-xs font-bold uppercase tracking-[0.14em] xl:tracking-[0.16em] transition-colors ${
+                className={`whitespace-nowrap text-[11px] xl:text-xs font-bold uppercase tracking-[0.12em] xl:tracking-[0.16em] transition-colors ${
                   location.pathname === "/"
                     ? "text-[#D9A6A0] underline underline-offset-8 decoration-2"
                     : "text-[#3B2926] dark:text-[#EDE3D8] hover:text-[#D9A6A0]"
@@ -209,7 +209,7 @@ export default function Navbar() {
 
               <Link
                 to="/products"
-                className={`whitespace-nowrap text-[11px] xl:text-xs font-bold uppercase tracking-[0.14em] xl:tracking-[0.16em] transition-colors ${
+                className={`whitespace-nowrap text-[11px] xl:text-xs font-bold uppercase tracking-[0.12em] xl:tracking-[0.16em] transition-colors ${
                   location.pathname === "/products" && !location.search
                     ? "text-[#D9A6A0] underline underline-offset-8 decoration-2"
                     : "text-[#3B2926] dark:text-[#EDE3D8] hover:text-[#D9A6A0]"
@@ -228,7 +228,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={() => setShowCategoriesMenu((prev) => !prev)}
-                  className="flex items-center gap-1 whitespace-nowrap text-[11px] xl:text-xs font-bold uppercase tracking-[0.14em] xl:tracking-[0.16em] text-[#3B2926] dark:text-[#EDE3D8] hover:text-[#D9A6A0] transition-colors py-2 bg-transparent border-none cursor-pointer"
+                  className="flex items-center gap-1 whitespace-nowrap text-[11px] xl:text-xs font-bold uppercase tracking-[0.12em] xl:tracking-[0.16em] text-[#3B2926] dark:text-[#EDE3D8] hover:text-[#D9A6A0] transition-colors py-2 bg-transparent border-none cursor-pointer"
                 >
                   <span>Categories</span>
                   <svg
@@ -250,24 +250,43 @@ export default function Navbar() {
               </div>
 
               <Link
-                to="/products?sort=rating"
-                className="whitespace-nowrap text-[11px] xl:text-xs font-bold uppercase tracking-[0.14em] xl:tracking-[0.16em] text-[#3B2926] dark:text-[#EDE3D8] hover:text-[#D9A6A0] transition-colors"
+                to="/services"
+                className={`whitespace-nowrap text-[11px] xl:text-xs font-bold uppercase tracking-[0.12em] xl:tracking-[0.16em] transition-colors ${
+                  location.pathname === "/services"
+                    ? "text-[#D9A6A0] underline underline-offset-8 decoration-2"
+                    : "text-[#3B2926] dark:text-[#EDE3D8] hover:text-[#D9A6A0]"
+                }`}
               >
-                Best Sellers
+                Services
               </Link>
 
               <Link
-                to="/products?sort=newest"
-                className="whitespace-nowrap text-[11px] xl:text-xs font-bold uppercase tracking-[0.14em] xl:tracking-[0.16em] text-[#3B2926] dark:text-[#EDE3D8] hover:text-[#D9A6A0] transition-colors"
+                to="/artists"
+                className={`whitespace-nowrap text-[11px] xl:text-xs font-bold uppercase tracking-[0.12em] xl:tracking-[0.16em] transition-colors ${
+                  location.pathname === "/artists"
+                    ? "text-[#D9A6A0] underline underline-offset-8 decoration-2"
+                    : "text-[#3B2926] dark:text-[#EDE3D8] hover:text-[#D9A6A0]"
+                }`}
               >
-                New Arrivals
+                Artists
+              </Link>
+
+              <Link
+                to="/journal"
+                className={`whitespace-nowrap text-[11px] xl:text-xs font-bold uppercase tracking-[0.12em] xl:tracking-[0.16em] transition-colors ${
+                  location.pathname === "/journal"
+                    ? "text-[#D9A6A0] underline underline-offset-8 decoration-2"
+                    : "text-[#3B2926] dark:text-[#EDE3D8] hover:text-[#D9A6A0]"
+                }`}
+              >
+                Journal
               </Link>
 
               <Link
                 to="/#brand-story"
-                className="whitespace-nowrap text-[11px] xl:text-xs font-bold uppercase tracking-[0.14em] xl:tracking-[0.16em] text-[#3B2926] dark:text-[#EDE3D8] hover:text-[#D9A6A0] transition-colors"
+                className="whitespace-nowrap text-[11px] xl:text-xs font-bold uppercase tracking-[0.12em] xl:tracking-[0.16em] text-[#3B2926] dark:text-[#EDE3D8] hover:text-[#D9A6A0] transition-colors"
               >
-                About Us
+                About
               </Link>
             </div>
 
@@ -405,6 +424,48 @@ export default function Navbar() {
           </div>
         </div>
       </nav>
+
+      {/* Secondary Category Navigation Strip */}
+      <div className="border-t border-[#EDE3D8]/70 dark:border-[#362B27]/70 bg-[#FAF7F2]/95 dark:bg-[#161110]/95 backdrop-blur-md">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center lg:justify-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-2">
+            {[
+              { label: "All Products", to: "/products", cat: "" },
+              { label: "Skincare", to: "/products?category=Skincare", cat: "Skincare" },
+              { label: "Makeup", to: "/products?category=Makeup", cat: "Makeup" },
+              { label: "Serums", to: "/products?category=Serum", cat: "Serum" },
+              { label: "Sunscreen", to: "/products?category=Sunscreen", cat: "Sunscreen" },
+              { label: "Face Wash", to: "/products?category=Face+Wash", cat: "Face Wash" },
+              { label: "Lipstick", to: "/products?category=Lipstick", cat: "Lipstick" },
+              { label: "Lip Care", to: "/products?category=Lip+Care", cat: "Lip Care" },
+              { label: "Blush", to: "/products?category=Blush", cat: "Blush" },
+              { label: "Fragrance", to: "/products?category=Fragrance", cat: "Fragrance" },
+              { label: "Book Studio", to: "/book", cat: "__book__" },
+            ].map((item) => {
+              const activeCat = new URLSearchParams(location.search).get("category") || "";
+              const isActive =
+                item.cat === "__book__"
+                  ? location.pathname === "/book"
+                  : location.pathname === "/products" &&
+                    activeCat.toLowerCase() === item.cat.toLowerCase();
+
+              return (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  className={`shrink-0 rounded-full px-3 py-1 text-[10px] sm:text-[11px] font-semibold tracking-wide transition-all whitespace-nowrap ${
+                    isActive
+                      ? "bg-[#3B2926] dark:bg-[#D9A6A0] text-[#FAF7F2] dark:text-[#120E0D] shadow-2xs"
+                      : "text-[#3B2926]/80 dark:text-[#EDE3D8]/80 hover:bg-[#EDE3D8]/60 dark:hover:bg-[#2B221F] hover:text-[#3B2926] dark:hover:text-[#D9A6A0]"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </div>
     </header>
 
       {/* Mobile Navigation Drawer */}
@@ -477,6 +538,34 @@ export default function Navbar() {
                 className="text-sm font-bold uppercase tracking-wider text-[#3B2926] dark:text-[#FAF7F2] hover:text-[#D9A6A0]"
               >
                 Shop All
+              </Link>
+              <Link
+                to="/services"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-sm font-bold uppercase tracking-wider text-[#3B2926] dark:text-[#FAF7F2] hover:text-[#D9A6A0]"
+              >
+                Makeup Services
+              </Link>
+              <Link
+                to="/artists"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-sm font-bold uppercase tracking-wider text-[#3B2926] dark:text-[#FAF7F2] hover:text-[#D9A6A0]"
+              >
+                Our Artists
+              </Link>
+              <Link
+                to="/book"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-sm font-bold uppercase tracking-wider text-[#D9A6A0] hover:opacity-80"
+              >
+                Book Appointment
+              </Link>
+              <Link
+                to="/journal"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-sm font-bold uppercase tracking-wider text-[#3B2926] dark:text-[#FAF7F2] hover:text-[#D9A6A0]"
+              >
+                Beauty Journal
               </Link>
               <Link
                 to="/products?category=Makeup"

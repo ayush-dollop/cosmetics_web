@@ -40,6 +40,13 @@ const AdminCoupons = lazy(() => import("./pages/AdminCoupons/AdminCoupons.jsx"))
 const AdminReports = lazy(() => import("./pages/AdminReports/AdminReports.jsx"));
 const AdminBanners = lazy(() => import("./pages/AdminBanners/AdminBanners.jsx"));
 const AdminAuditLogs = lazy(() => import("./pages/AdminAuditLogs/AdminAuditLogs.jsx"));
+const AdminStudioManager = lazy(() => import("./pages/AdminStudio/AdminStudioManager.jsx"));
+const ServicesPage = lazy(() => import("./pages/Services/ServicesPage.jsx"));
+const ArtistsPage = lazy(() => import("./pages/Artists/ArtistsPage.jsx"));
+const BookAppointmentPage = lazy(() => import("./pages/Booking/BookAppointmentPage.jsx"));
+const AppointmentsPage = lazy(() => import("./pages/Booking/AppointmentsPage.jsx"));
+const JournalPage = lazy(() => import("./pages/Journal/JournalPage.jsx"));
+const ArtistDashboard = lazy(() => import("./pages/ArtistPortal/ArtistDashboard.jsx"));
 
 function App() {
   const location = useLocation();
@@ -77,6 +84,10 @@ function App() {
           <Route path="/shipping" element={<InfoPage topic="shipping" />} />
           <Route path="/returns" element={<InfoPage topic="returns" />} />
           <Route path="/contact" element={<InfoPage topic="contact" />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/artists" element={<ArtistsPage />} />
+          <Route path="/book" element={<BookAppointmentPage />} />
+          <Route path="/journal" element={<JournalPage />} />
 
           {/* Customer Dashboard */}
           <Route
@@ -131,6 +142,22 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/appointments"
+            element={
+              <ProtectedRoute userOnly>
+                <AppointmentsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/artist"
+            element={
+              <ProtectedRoute artistOnly>
+                <ArtistDashboard />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Dedicated Production Admin Portal with Layout */}
           <Route
@@ -148,6 +175,7 @@ function App() {
             <Route path="coupons" element={<AdminCoupons />} />
             <Route path="reports" element={<AdminReports />} />
             <Route path="banners" element={<AdminBanners />} />
+            <Route path="studio" element={<AdminStudioManager />} />
             <Route path="chat" element={<AdminChat />} />
             <Route path="users" element={<AdminUsers />} />
             <Route path="audit-logs" element={<AdminAuditLogs />} />

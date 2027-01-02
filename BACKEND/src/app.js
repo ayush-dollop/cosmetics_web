@@ -8,7 +8,8 @@ const testRoutes = require("./routes/test.routes");
 const authRoutes = require("./routes/auth.routes");
 const cartRoutes = require("./routes/cart.routes");
 const chatRoutes = require("./routes/chat.routes");
-const paymentRoutes = require("./routes/payment.routes");
+// TODO: Uncomment when integrating payment gateway:
+// const paymentRoutes = require("./routes/payment.routes");
 const reviewRoutes = require("./routes/review.routes");
 const categoryRoutes = require("./routes/category.routes");
 const couponRoutes = require("./routes/coupon.routes");
@@ -18,6 +19,10 @@ const reportRoutes = require("./routes/report.routes");
 const bannerRoutes = require("./routes/banner.routes");
 const auditLogRoutes = require("./routes/auditLog.routes");
 const newsletterRoutes = require("./routes/newsletter.routes");
+const serviceRoutes = require("./routes/service.routes");
+const artistRoutes = require("./routes/artist.routes");
+const appointmentRoutes = require("./routes/appointment.routes");
+const journalRoutes = require("./routes/journal.routes");
 
 const errorMiddleware = require("./middleware/error.middleware");
 const { apiLimiter } = require("./middleware/rateLimiter.middleware");
@@ -76,7 +81,8 @@ const mountRoutes = (prefix) => {
   app.use(`${prefix}/admin`, adminRoutes);
   app.use(`${prefix}/chat`, chatRoutes);
   app.use(`${prefix}/cart`, cartRoutes);
-  app.use(`${prefix}/payments`, paymentRoutes);
+  // TODO: Uncomment when integrating payment gateway:
+  // app.use(`${prefix}/payments`, paymentRoutes);
   app.use(`${prefix}/reviews`, reviewRoutes);
   app.use(`${prefix}/categories`, categoryRoutes);
   app.use(`${prefix}/coupons`, couponRoutes);
@@ -86,6 +92,10 @@ const mountRoutes = (prefix) => {
   app.use(`${prefix}/banners`, bannerRoutes);
   app.use(`${prefix}/audit-logs`, auditLogRoutes);
   app.use(`${prefix}/newsletter`, newsletterRoutes);
+  app.use(`${prefix}/services`, serviceRoutes);
+  app.use(`${prefix}/artists`, artistRoutes);
+  app.use(`${prefix}/appointments`, appointmentRoutes);
+  app.use(`${prefix}/journal`, journalRoutes);
   app.use(`${prefix}/test`, testRoutes);
 };
 
